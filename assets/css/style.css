@@ -1044,6 +1044,267 @@ input:focus {
   .feat__media img { max-width: 480px; margin-inline: auto; }
 }
 
+/* ==========================================================================
+   Christmas theme — see initChristmasTheme() in main.js and CHRISTMAS_THEME
+   in data.js. Re-colours every page except Advent with midnight blue, crimson
+   and gold, then adds falling snow and blinking string lights.
+   ========================================================================== */
+body.theme-christmas {
+  --bg:          #070d1c;
+  --bg-alt:      #0a1428;
+  --panel:       #0f1b36;
+  --panel-hi:    #16264a;
+  --line:        #2a3f6b;
+  --gold:        #e8c45a;
+  --gold-bright: #fff0b0;
+  --crystal:     #9ad7ff;
+  --text:        #eef3fb;
+  --muted:       #9fb2d0;
+  background:
+    radial-gradient(900px 520px at 10% 0%, rgba(200, 48, 47, .20), transparent 62%),
+    radial-gradient(800px 600px at 92% 40%, rgba(80, 150, 235, .18), transparent 62%),
+    linear-gradient(180deg, #070d1c 0%, #0a1530 58%, #050a16 100%);
+  background-attachment: fixed;
+}
+.theme-christmas .brand__mark { stroke: var(--gold); }
+
+/* Candy-cane trim under the header */
+.theme-christmas .site-header {
+  background: rgba(7, 13, 28, .94);
+  border-bottom: 0;
+  position: sticky;
+}
+.theme-christmas .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -4px;
+  height: 4px;
+  background: repeating-linear-gradient(-45deg, #d6342f 0 10px, #f4f1e8 10px 20px);
+  opacity: .9;
+}
+
+.theme-christmas main,
+.theme-christmas .site-footer { position: relative; z-index: 1; }
+
+/* Warm/cool glow in the corners */
+.xm-glow {
+  position: fixed; inset: -10%; z-index: 0; pointer-events: none; opacity: .7; filter: blur(34px);
+  background:
+    radial-gradient(420px 300px at 15% 80%, rgba(214, 52, 47, .20), transparent 70%),
+    radial-gradient(520px 360px at 85% 25%, rgba(90, 160, 240, .2), transparent 70%);
+}
+
+/* Snowfall */
+.xm-snow { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.xm-flake {
+  position: absolute; top: -12px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, .7);
+  animation: xm-fall 12s linear infinite, xm-sway 4s ease-in-out infinite alternate;
+}
+@keyframes xm-fall { from { transform: translateY(-4vh); } to { transform: translateY(108vh); } }
+@keyframes xm-sway { from { translate: -14px 0; } to { translate: 14px 0; } }
+
+/* Banner and hero */
+.theme-christmas .page-banner,
+.theme-christmas .hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(700px 320px at 18% 0%, rgba(214, 52, 47, .20), transparent 65%),
+    radial-gradient(560px 280px at 88% 12%, rgba(90, 160, 240, .2), transparent 65%),
+    linear-gradient(180deg, rgba(12, 26, 56, .5), rgba(7, 13, 28, .12));
+}
+.theme-christmas .page-banner { padding-top: clamp(70px, 8vw, 96px); }
+.theme-christmas .hero__inner { padding-top: 96px; }
+.theme-christmas .page-banner .eyebrow::before { content: "\2744\00a0"; }
+.theme-christmas .page-banner .eyebrow::after  { content: "\00a0\2744"; }
+.theme-christmas .page-banner h1,
+.theme-christmas .hero h1 {
+  background: linear-gradient(180deg, #ffffff 15%, #f6d97a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(255, 220, 140, .28));
+}
+.theme-christmas .hero__tag {
+  color: #ffd0cc;
+  border-color: rgba(255, 138, 128, .45);
+  background: rgba(214, 52, 47, .14);
+}
+.theme-christmas .hero__tag::before { background: #ff6b63; box-shadow: 0 0 10px #ff6b63; }
+.theme-christmas .hero__lead { color: #c3d2ea; }
+
+/* Red buttons, like a bow */
+.theme-christmas .btn--solid { background: #c9302c; border-color: #c9302c; color: #fff; }
+.theme-christmas .btn--solid:hover { background: #e0443f; border-color: #e0443f; color: #fff; }
+.theme-christmas .btn--ghost:hover { border-color: var(--gold); }
+
+/* Blinking string lights: two layers that take turns */
+.xm-lights {
+  position: absolute; top: 0; left: 0; right: 0; height: 40px; z-index: 2;
+  pointer-events: none; background-repeat: repeat-x; background-size: 120px 40px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5));
+}
+.xm-lights--a { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Cpath d='M0 6 Q30 26 60 6 Q90 26 120 6' fill='none' stroke='%231a2540' stroke-width='1.6'/%3E%3Ccircle cx='15' cy='17.5' r='7' fill='%23ff4d4d' opacity='.28'/%3E%3Crect x='13.4' y='11.5' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='15' cy='16.7' rx='2.9' ry='4' fill='%23ff4d4d'/%3E%3Ccircle cx='45' cy='17.5' r='7' fill='%23ffd24a' opacity='.28'/%3E%3Crect x='43.4' y='11.5' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='45' cy='16.7' rx='2.9' ry='4' fill='%23ffd24a'/%3E%3Ccircle cx='90' cy='20' r='7' fill='%235aa9ff' opacity='.28'/%3E%3Crect x='88.4' y='14' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='90' cy='19.2' rx='2.9' ry='4' fill='%235aa9ff'/%3E%3C/svg%3E"); animation: xm-blink 1.8s ease-in-out infinite alternate; }
+.xm-lights--b { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Ccircle cx='30' cy='20' r='7' fill='%235de07a' opacity='.28'/%3E%3Crect x='28.4' y='14' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='30' cy='19.2' rx='2.9' ry='4' fill='%235de07a'/%3E%3Ccircle cx='75' cy='20' r='7' fill='%23ff4d4d' opacity='.28'/%3E%3Crect x='73.4' y='14' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='75' cy='19.2' rx='2.9' ry='4' fill='%23ff4d4d'/%3E%3Ccircle cx='105' cy='17.5' r='7' fill='%23ffd24a' opacity='.28'/%3E%3Crect x='103.4' y='11.5' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='105' cy='16.7' rx='2.9' ry='4' fill='%23ffd24a'/%3E%3C/svg%3E"); animation: xm-blink 1.8s ease-in-out -.9s infinite alternate; }
+.theme-christmas .xm-lights--a { opacity: 1; }
+@keyframes xm-blink { from { opacity: 1; } to { opacity: .3; } }
+.theme-christmas .xm-lights--a { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Cpath d='M0 6 Q30 26 60 6 Q90 26 120 6' fill='none' stroke='%231a2540' stroke-width='1.6'/%3E%3Ccircle cx='15' cy='17.5' r='7' fill='%23ff4d4d' opacity='.28'/%3E%3Crect x='13.4' y='11.5' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='15' cy='16.7' rx='2.9' ry='4' fill='%23ff4d4d'/%3E%3Ccircle cx='45' cy='17.5' r='7' fill='%23ffd24a' opacity='.28'/%3E%3Crect x='43.4' y='11.5' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='45' cy='16.7' rx='2.9' ry='4' fill='%23ffd24a'/%3E%3Ccircle cx='90' cy='20' r='7' fill='%235aa9ff' opacity='.28'/%3E%3Crect x='88.4' y='14' width='3.2' height='3.4' rx='1' fill='%23223055'/%3E%3Cellipse cx='90' cy='19.2' rx='2.9' ry='4' fill='%235aa9ff'/%3E%3C/svg%3E"); }
+
+/* Panels, calendar, footer */
+.theme-christmas .cal { border-color: rgba(232, 196, 90, .38); box-shadow: 0 0 44px rgba(214, 52, 47, .12); }
+.theme-christmas .cal__cell--today { background: rgba(232, 196, 90, .10); }
+.theme-christmas .card:hover,
+.theme-christmas .member:hover { border-color: rgba(232, 196, 90, .55); }
+.theme-christmas .section--alt { border-block-color: rgba(232, 196, 90, .22); }
+.theme-christmas .feat { box-shadow: 0 0 40px rgba(214, 52, 47, .14); }
+.theme-christmas .feat__today { background: #c9302c; color: #fff; }
+.theme-christmas .site-footer { border-top: 0; position: relative; }
+.theme-christmas .site-footer::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+  background: repeating-linear-gradient(-45deg, #d6342f 0 10px, #f4f1e8 10px 20px); opacity: .9;
+}
+
+@media (max-width: 680px) {
+  .xm-lights { height: 34px; background-size: 100px 34px; }
+  .theme-christmas .page-banner { padding-top: 62px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm-lights { animation: none; }
+  .xm-lights--b { opacity: 1; }
+  .xm-snow { display: none; }
+}
+
+/* --- Christmas, turned up: night sky, baubles, frost, shimmer, snowdrifts --- */
+.xm-sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.xm-aurora { position: absolute; inset: -12% -8% auto -8%; height: 78vh; opacity: .6; filter: blur(46px); mix-blend-mode: screen; }
+.xm-aurora i { position: absolute; display: block; border-radius: 50%; }
+.xm-aurora i:nth-child(1) { left: 2%;  top: 4%;  width: 54vw; height: 26vh; background: linear-gradient(90deg, rgba(64, 224, 200, .55), rgba(90, 140, 255, .45)); animation: xm-aur-a 19s ease-in-out infinite alternate; }
+.xm-aurora i:nth-child(2) { left: 34%; top: 14%; width: 52vw; height: 22vh; background: linear-gradient(90deg, rgba(150, 100, 255, .5), rgba(255, 110, 190, .38)); animation: xm-aur-b 23s ease-in-out infinite alternate; }
+.xm-aurora i:nth-child(3) { left: 58%; top: 0;   width: 44vw; height: 24vh; background: linear-gradient(90deg, rgba(90, 200, 255, .45), rgba(70, 230, 170, .4)); animation: xm-aur-c 27s ease-in-out infinite alternate; }
+@keyframes xm-aur-a { from { transform: translate(-6vw, 0) rotate(-8deg) scale(1); }   to { transform: translate(12vw, 6vh) rotate(6deg) scale(1.25); } }
+@keyframes xm-aur-b { from { transform: translate(8vw, 4vh) rotate(5deg) scale(1.1); } to { transform: translate(-14vw, -2vh) rotate(-9deg) scale(.9); } }
+@keyframes xm-aur-c { from { transform: translate(-10vw, 2vh) rotate(-4deg) scale(.9); } to { transform: translate(8vw, 8vh) rotate(10deg) scale(1.2); } }
+
+.xm-star { position: absolute; width: var(--s, 2px); height: var(--s, 2px); border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgba(255, 255, 255, .8); animation: xm-twinkle var(--t, 3s) ease-in-out var(--dl, 0s) infinite alternate; }
+.xm-star--gold { border-radius: 0; background: #ffe08a; box-shadow: 0 0 10px 2px rgba(255, 224, 138, .7); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+@keyframes xm-twinkle { from { opacity: .15; transform: scale(.7); } to { opacity: 1; transform: scale(1.15); } }
+
+.xm-moon {
+  position: absolute; top: 110px; right: 6%; width: 92px; height: 92px; border-radius: 50%; opacity: .92;
+  background:
+    radial-gradient(circle at 62% 30%, rgba(190, 165, 100, .45) 0 7px, transparent 8px),
+    radial-gradient(circle at 34% 62%, rgba(190, 165, 100, .4) 0 11px, transparent 12px),
+    radial-gradient(circle at 70% 70%, rgba(190, 165, 100, .35) 0 6px, transparent 7px),
+    radial-gradient(circle at 35% 32%, #fffbe8, #f4e3a8 62%, #d7bf78);
+  box-shadow: 0 0 42px 12px rgba(255, 236, 170, .35), 0 0 150px 54px rgba(255, 236, 170, .14);
+}
+.xm-comet {
+  position: absolute; top: var(--y, 20%); left: var(--x, 0%); width: 170px; height: 2px; border-radius: 2px; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .95));
+  transform: rotate(16deg); transform-origin: right center;
+  animation: xm-comet var(--du, 20s) linear var(--dl, 0s) infinite;
+}
+.xm-comet::after { content: ""; position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px rgba(255, 240, 190, .9); }
+@keyframes xm-comet {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(16deg); }
+  2%   { opacity: 1; }
+  9%   { opacity: 0; transform: translate(62vw, 18vw) rotate(16deg); }
+  100% { opacity: 0; transform: translate(62vw, 18vw) rotate(16deg); }
+}
+
+/* Falling snow gets depth: big soft flakes up close, little spinning snowflakes */
+.xm-flake--near { filter: blur(1.2px); }
+.xm-flake--glyph { background: none; box-shadow: none; border-radius: 0; color: #dff0ff; text-shadow: 0 0 8px rgba(190, 225, 255, .9); line-height: 1; animation-name: xm-fall, xm-sway, xm-spin !important; }
+@keyframes xm-spin { to { rotate: 360deg; } }
+
+/* Baubles hanging from the string lights */
+.xm-baubles { position: absolute; top: 30px; left: 0; right: 0; height: 0; z-index: 3; pointer-events: none; }
+.xm-bauble { position: absolute; top: 0; width: 0; height: 0; transform-origin: 50% 0; animation: xm-swing var(--sw, 3.4s) ease-in-out var(--dl, 0s) infinite alternate; }
+.xm-bauble::before { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: var(--len, 30px); background: rgba(235, 220, 170, .7); }
+.xm-bauble::after {
+  content: ""; position: absolute; left: -13px; top: var(--len, 30px); width: 26px; height: 28px; border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(circle at 34% 28%, #fff 0 3px, rgba(255, 255, 255, .15) 4px 8px, transparent 9px), radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--c, #d6342f) 100%, #fff 12%), color-mix(in srgb, var(--c, #d6342f) 70%, #000));
+  box-shadow: 0 6px 12px rgba(0, 0, 0, .45), 0 0 14px color-mix(in srgb, var(--c, #d6342f) 55%, transparent);
+  border-top: 4px solid #e8c45a;
+}
+@keyframes xm-swing { from { transform: rotate(calc(var(--r, 7deg) * -1)); } to { transform: rotate(var(--r, 7deg)); } }
+
+/* Click-for-sparkles */
+.xm-pop { position: fixed; z-index: 300; pointer-events: none; font-style: normal; font-size: 15px; line-height: 1; margin: -8px 0 0 -8px; text-shadow: 0 0 8px currentColor; animation: xm-pop .85s ease-out forwards; }
+@keyframes xm-pop { from { opacity: 1; transform: translate(0, 0) scale(.5) rotate(0); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(200deg); } }
+
+/* Frosted-glass panels with an icy rim */
+.theme-christmas .card, .theme-christmas .glance, .theme-christmas .member, .theme-christmas .member-mini,
+.theme-christmas .cal, .theme-christmas .feat, .theme-christmas .activity {
+  background: linear-gradient(155deg, rgba(190, 225, 255, .10), rgba(190, 225, 255, .02) 55%), var(--panel);
+  border-color: rgba(170, 210, 255, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 24px rgba(120, 180, 255, .05), 0 8px 26px rgba(0, 0, 0, .3);
+}
+.theme-christmas .card:hover, .theme-christmas .member-mini:hover, .theme-christmas .member:hover {
+  border-color: rgba(255, 216, 107, .7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 26px rgba(255, 216, 107, .22), 0 10px 28px rgba(0, 0, 0, .34);
+}
+
+/* Section titles shimmer like tinsel */
+.theme-christmas .section-head h2 {
+  background: linear-gradient(100deg, #ffffff 18%, #ffe6a0 38%, #ffffff 52%, #cfe6ff 72%, #ffffff);
+  background-size: 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: xm-shine 8s linear infinite;
+}
+@keyframes xm-shine { from { background-position: 160% 0; } to { background-position: -100% 0; } }
+.theme-christmas .section-head .eyebrow::before { content: "\2744\00a0"; }
+
+/* Red buttons gleam */
+.theme-christmas .btn--solid { position: relative; overflow: hidden; box-shadow: 0 0 18px rgba(214, 52, 47, .45); }
+.theme-christmas .btn--solid::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent);
+  transform: skewX(-20deg); animation: xm-gleam 4.5s ease-in-out infinite;
+}
+@keyframes xm-gleam { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+
+/* The sleigh of snow sprites */
+.xm-sleigh { position: fixed; left: 0; top: var(--y, 24%); width: 270px; z-index: 20; pointer-events: none; animation: xm-sleigh-go var(--du, 18s) linear forwards; filter: drop-shadow(0 0 14px rgba(255, 224, 138, .45)); }
+.xm-sleigh--rev { left: auto; right: 0; animation-name: xm-sleigh-back; }
+.xm-sleigh--rev .xm-sleigh__in svg { transform: scaleX(-1); }
+@keyframes xm-sleigh-go   { from { transform: translateX(-320px); } to { transform: translateX(calc(100vw + 40px)); } }
+@keyframes xm-sleigh-back { from { transform: translateX(320px); }  to { transform: translateX(calc(-100vw - 40px)); } }
+.xm-sleigh__in { pointer-events: auto; cursor: pointer; animation: xm-sleigh-bob 2.4s ease-in-out infinite alternate; }
+.xm-sleigh__in svg { display: block; overflow: visible; }
+@keyframes xm-sleigh-bob { from { transform: translateY(-14px) rotate(-2.5deg); } to { transform: translateY(14px) rotate(2.5deg); } }
+.xm-sw { transform-box: fill-box; transform-origin: center; animation: xm-flap .32s ease-in-out infinite alternate; }
+.xm-sp:nth-of-type(2) .xm-sw { animation-delay: -.1s; }
+@keyframes xm-flap { from { transform: scaleY(.55) rotate(-6deg); } to { transform: scaleY(1.12) rotate(6deg); } }
+.xm-sleigh__say {
+  position: absolute; left: 36%; top: -38px; transform: translateX(-50%); white-space: nowrap;
+  background: #fff; color: #7a1c1c; font: 700 13px/1 var(--font-sans, system-ui, sans-serif); padding: 8px 14px; border-radius: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .35); animation: xm-say 2.1s ease-out forwards;
+}
+.xm-sleigh__say::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px; border: 6px solid transparent; border-bottom: 0; border-top-color: #fff; }
+@keyframes xm-say { 0% { opacity: 0; transform: translateX(-50%) scale(.6); } 12% { opacity: 1; transform: translateX(-50%) scale(1.06); } 20%, 85% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) translateY(-8px); } }
+.xm-dust { position: fixed; z-index: 19; pointer-events: none; font-style: normal; font-size: 12px; line-height: 1; color: #ffe08a; text-shadow: 0 0 8px #ffd86b; animation: xm-dust 1.25s ease-out forwards; }
+@keyframes xm-dust { from { opacity: 1; transform: translate(0, 0) scale(1); } to { opacity: 0; transform: translate(var(--dx, -16px), 34px) scale(.4) rotate(120deg); } }
+@media (max-width: 680px) { .xm-sleigh { width: 190px; } .xm-sleigh__say { font-size: 11px; padding: 6px 10px; } }
+
+/* A snowdrift piled up along the top of the footer */
+.theme-christmas .site-footer::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -20px; height: 24px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24' viewBox='0 0 160 24'%3E%3Cpath d='M0 24V15Q20 2 40 12T80 11T120 9T160 15V24Z' fill='%23eaf3ff'/%3E%3Cpath d='M0 24V19Q25 9 50 17T100 16T160 19V24Z' fill='%23ffffff' opacity='.9'/%3E%3C/svg%3E") repeat-x bottom / 160px 24px;
+  filter: drop-shadow(0 -3px 8px rgba(160, 205, 255, .28));
+}
+
+@media (max-width: 680px) {
+  .xm-moon { width: 56px; height: 56px; top: 96px; right: 4%; }
+  .xm-bauble::after { left: -10px; width: 20px; height: 22px; }
+  .theme-christmas .site-footer::after { height: 18px; top: -14px; background-size: 120px 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm-aurora i, .xm-star, .xm-bauble, .theme-christmas .section-head h2, .theme-christmas .btn--solid::after, .xm-flake--glyph { animation: none !important; }
+  .theme-christmas .section-head h2 { background-position: 40% 0; }
+}
+
 /* --- Motion ------------------------------------------------------------- */
 .reveal {
   opacity: 0;
@@ -1649,11 +1910,19 @@ input:focus {
   box-shadow: 0 10px 22px rgba(0, 0, 0, .45), 0 0 18px rgba(236, 211, 152, .35);
 }
 
-/* Opened: the wrapping falls away and the gift glows from inside */
+/* Opened: the wrapping falls away — a bright, see-through tint of the gift colour is left,
+   much clearer than a solid wrapped door or a frosted locked one */
 .page-advent .advent__door.is-opened {
   background:
-    radial-gradient(circle at 50% 46%, rgba(255, 240, 190, .55), transparent 68%),
-    linear-gradient(160deg, var(--wrap-a), var(--wrap-b));
+    radial-gradient(circle at 50% 44%, rgba(255, 244, 205, .5), transparent 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)),
+    linear-gradient(160deg, rgba(163, 38, 52, .5), rgba(102, 16, 28, .36));
+  background:
+    radial-gradient(circle at 50% 44%, rgba(255, 244, 205, .5), transparent 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)),
+    linear-gradient(160deg, color-mix(in srgb, var(--wrap-a) 52%, transparent), color-mix(in srgb, var(--wrap-b) 38%, transparent));
+  border-color: rgba(236, 211, 152, .65);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .25), inset 0 0 0 1px rgba(236, 211, 152, .28), inset 0 0 22px rgba(255, 240, 190, .16);
 }
 .page-advent .advent__door.is-opened::before { display: none; }
 .page-advent .advent__door.is-opened::after {
@@ -1694,6 +1963,111 @@ input:focus {
   box-shadow: 0 0 0 2px var(--gold-bright), 0 0 26px rgba(236, 211, 152, .6);
 }
 
+/* "To be planned" doors: no wrapping yet, a dashed amber outline and a TBD tag */
+.advent__tbd {
+  position: absolute; right: 4px; bottom: 4px;
+  padding: 1px 6px; font-size: .6rem; font-weight: 700; letter-spacing: .08em; line-height: 1.5;
+  color: #1a1304; background: #f0b44c; border-radius: 999px;
+}
+.advent__tbd--key { position: static; margin-right: 6px; }
+.advent__door.is-empty { border: 1px dashed #f0b44c; }
+.page-advent .advent__door.is-empty {
+  border: 1px dashed #f0b44c;
+  background:
+    repeating-linear-gradient(45deg, rgba(240, 180, 76, .16) 0 7px, transparent 7px 14px),
+    #121827;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .3);
+}
+.page-advent .advent__door.is-empty::before { display: none; }
+.page-advent .advent__door.is-empty .advent__num { border-color: #f0b44c; color: #f6d58f; }
+.page-advent .advent__door.is-empty.is-selected { box-shadow: 0 0 0 2px #f0b44c, 0 0 22px rgba(240, 180, 76, .5); }
+
+/* --- Advent: invitations to open, the opening burst, and text inside opened gifts --- */
+.advent__peek { display: none; }
+.advent__spark { display: none; }
+
+.page-advent .advent__door { position: relative; }
+
+/* Doors you can open take turns giving a little shake (timing, strength and direction are random — see wiggles() in main.js) */
+@keyframes advent-wiggle {
+  0%, 100% { rotate: 0deg; }
+  18% { rotate: calc(var(--amp, 4deg) * var(--dir, 1) * -1); }
+  38% { rotate: calc(var(--amp, 4deg) * var(--dir, 1)); }
+  58% { rotate: calc(var(--amp, 4deg) * var(--dir, 1) * -.65); }
+  78% { rotate: calc(var(--amp, 4deg) * var(--dir, 1) * .35); }
+}
+.page-advent .advent__door.is-wiggling { animation: advent-wiggle var(--wd, .6s) ease-in-out; }
+.page-advent .advent__door.is-wiggling.is-today { animation: advent-today 2.2s ease-in-out infinite alternate, advent-wiggle var(--wd, .6s) ease-in-out; }
+.page-advent .advent__door.is-wiggling.advent__door--finale { animation: advent-finale 2.8s ease-in-out infinite alternate, advent-wiggle var(--wd, .6s) ease-in-out; }
+
+/* Opening: the gift pops, the bow flies off, sparkles fly out */
+.page-advent .advent__door.is-popping { animation: advent-pop .6s cubic-bezier(.2, 1.4, .4, 1); z-index: 3; }
+@keyframes advent-pop {
+  0%   { transform: scale(1) rotate(0); }
+  30%  { transform: scale(.88) rotate(-4deg); }
+  60%  { transform: scale(1.14) rotate(3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.page-advent .advent__door.is-popping .advent__spark {
+  display: block;
+  position: absolute;
+  left: 50%; top: 50%;
+  width: var(--s, 7px); height: var(--s, 7px);
+  margin: calc(var(--s, 7px) / -2) 0 0 calc(var(--s, 7px) / -2);
+  border-radius: 50%;
+  background: var(--c, #ffd36b);
+  box-shadow: 0 0 8px 1px var(--c, #ffd36b);
+  pointer-events: none;
+  z-index: 4;
+  animation: advent-spark .95s ease-out forwards;
+}
+.page-advent .advent__door.is-popping .advent__spark--star { border-radius: 1px; transform: rotate(45deg); }
+@keyframes advent-spark {
+  0%   { opacity: 1; transform: translate(0, 0) scale(.4); }
+  70%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(180deg); }
+}
+
+/* What's inside is written on the opened gift */
+.page-advent .advent__door.is-opened { overflow: hidden; }
+.page-advent .advent__door.is-opened .advent__num {
+  position: absolute; top: 6px; left: 6px;
+  width: 1.45rem; height: 1.45rem; font-size: .72rem; box-shadow: none;
+}
+.page-advent .advent__door.is-opened .advent__peek {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  position: absolute; inset: 22px 6px 6px; text-align: center;
+  animation: advent-peek .5s .15s ease-out both;
+}
+.page-advent .advent__peek em { font-style: normal; font-size: 1.9rem; line-height: 1; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5)); }
+.page-advent .advent__peek small {
+  font-size: .72rem; line-height: 1.2; font-weight: 600; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+@keyframes advent-peek { from { opacity: 0; transform: translateY(8px) scale(.8); } to { opacity: 1; transform: none; } }
+.page-advent .advent__door.is-opened .advent__ico { opacity: .55; }
+
+/* The detail card glows in */
+.page-advent .advent__detail-card { animation: advent-card .45s ease-out; }
+@keyframes advent-card {
+  from { opacity: 0; transform: translateY(10px); box-shadow: 0 0 0 rgba(236, 211, 152, 0); }
+  60%  { box-shadow: 0 0 30px rgba(236, 211, 152, .45); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (max-width: 680px) {
+  .page-advent .advent__door.is-opened .advent__num { top: 3px; left: 3px; width: 1.1rem; height: 1.1rem; font-size: .58rem; }
+  .page-advent .advent__door.is-opened .advent__peek { inset: 14px 2px 3px; }
+  .page-advent .advent__peek em { font-size: 1.15rem; }
+  .page-advent .advent__peek small { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-advent .advent__door.is-wiggling,
+  .page-advent .advent__door.is-popping,
+  .page-advent .advent__detail-card,
+  .page-advent .advent__door.is-opened .advent__peek { animation: none; }
+}
+
 /* Reveal panel */
 .page-advent .advent__detail { border-top-color: rgba(200, 169, 94, .3); }
 .page-advent .advent__hint { color: var(--adv-ice); opacity: .85; }
@@ -1718,7 +2092,9 @@ input:focus {
 @media (max-width: 680px) {
   .adv-bar { padding: 12px 14px; }
   .adv-bar__links { gap: 14px; }
-  .adv-bar__links a:nth-child(n+3) { display: none; }
+  .adv-bar__links a:nth-child(n+4) { display: none; }
+  .adv-bar__links a { white-space: nowrap; }
+  .adv-bar__links { gap: 10px; }
   .adv-hero { padding-top: 100px; }
   .adv-hero::before { width: 420px; height: 420px; margin-left: -210px; top: 250px; }
   .adv-crystal--b, .adv-crystal--e { display: none; }
@@ -1946,4 +2322,171 @@ body.theme-morbol {
   .notice { grid-template-columns: 1fr; }
   .notice__status { justify-self: start; }
   .notice__time { white-space: normal; }
+}
+
+/* --- Advent: the opened gift zooms to the middle of the screen --- */
+html.adv-present-open { overflow: hidden; }
+.adv-present {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+}
+.adv-present__veil {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(14, 22, 46, .72), rgba(4, 6, 16, .88));
+  backdrop-filter: blur(3px);
+}
+.adv-present__card {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px);
+  overflow: auto;
+  border-radius: 16px;
+  background:
+    radial-gradient(420px 220px at 50% 0%, rgba(226, 71, 90, .22), transparent 70%),
+    linear-gradient(170deg, #12213f 0%, #0a1226 70%);
+  border: 1px solid var(--gold, #c8a95e);
+  box-shadow:
+    inset 0 0 0 5px #090e20,
+    inset 0 0 0 6px rgba(200, 169, 94, .45),
+    0 24px 80px rgba(0, 0, 0, .65),
+    0 0 60px rgba(236, 211, 152, .18);
+  text-align: center;
+  color: #f1ecdf;
+}
+.adv-present__card--event { border-color: var(--gold-bright, #e3c06b); }
+.adv-present__card--finale {
+  border-color: var(--gold-bright, #e3c06b);
+  background:
+    radial-gradient(420px 240px at 50% 0%, rgba(227, 192, 107, .3), transparent 70%),
+    linear-gradient(170deg, #1a2444 0%, #0a1226 70%);
+}
+.adv-present__card--tbd { border-color: #f0b44c; border-style: dashed; }
+
+/* The ribbon down the middle, with a bow on top */
+.adv-present__ribbon {
+  position: absolute; left: 50%; top: 0; height: 130px; width: 26px; margin-left: -13px;
+  -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent);
+  background: linear-gradient(90deg, rgba(179, 32, 47, 0), rgba(179, 32, 47, .55) 20%, rgba(226, 71, 90, .7) 50%, rgba(179, 32, 47, .55) 80%, rgba(179, 32, 47, 0));
+  opacity: .75; pointer-events: none;
+}
+.adv-present__ribbon i {
+  position: absolute; left: 50%; top: 8px; width: 64px; height: 34px; margin-left: -32px;
+  background:
+    radial-gradient(circle at 50% 55%, #e2475a 0 6px, transparent 7px),
+    radial-gradient(ellipse at 22% 50%, #b3202f 0 14px, transparent 15px),
+    radial-gradient(ellipse at 78% 50%, #b3202f 0 14px, transparent 15px);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .5));
+}
+
+.adv-present__close {
+  position: absolute; top: 10px; right: 12px; z-index: 2;
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid rgba(200, 169, 94, .55);
+  background: rgba(9, 14, 32, .8); color: var(--gold-bright, #e3c06b);
+  font: 400 1.5rem/1 inherit; cursor: pointer;
+}
+.adv-present__close:hover, .adv-present__close:focus-visible { background: var(--adv-red, #b3202f); color: #fff; outline: none; }
+
+.adv-present__inner { position: relative; padding: 58px 30px 30px; }
+.adv-present__emoji { font-size: 3.6rem; line-height: 1; filter: drop-shadow(0 4px 12px rgba(0, 0, 0, .55)); }
+.adv-present__meta {
+  margin: 12px 0 0; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--adv-ice, #bfe4ff); opacity: .85;
+}
+.adv-present__title {
+  margin: 6px 0 0; font-size: clamp(1.5rem, 5vw, 1.95rem); line-height: 1.15;
+  color: var(--gold-bright, #e3c06b); text-shadow: 0 2px 14px rgba(0, 0, 0, .5);
+}
+.adv-present__title::after {
+  content: ""; display: block; width: 90px; height: 1px; margin: 14px auto 0;
+  background: linear-gradient(90deg, transparent, var(--gold, #c8a95e), transparent);
+}
+.adv-present__text { margin: 14px 0 0; font-size: 1.02rem; line-height: 1.6; color: #e6e1d3; }
+.adv-present__extra { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(200, 169, 94, .3); }
+.adv-present__extra h4 { margin: 4px 0 6px; font-size: 1.2rem; color: var(--gold-bright, #e3c06b); }
+.adv-present__extra p:last-child { margin: 0; font-size: .98rem; line-height: 1.55; color: #e6e1d3; }
+
+.adv-present__sparks { position: absolute; left: 50%; top: 38%; width: 0; height: 0; pointer-events: none; }
+.adv-present__fx .advent__spark,
+.adv-present__sparks .advent__spark {
+  display: block; position: absolute; left: 0; top: 0;
+  width: var(--s, 8px); height: var(--s, 8px);
+  margin: calc(var(--s, 8px) / -2) 0 0 calc(var(--s, 8px) / -2);
+  border-radius: 50%; background: var(--c, #ffd36b); box-shadow: 0 0 10px 2px var(--c, #ffd36b);
+  animation: advent-spark 1.05s ease-out forwards;
+}
+.adv-present__fx .advent__spark--star,
+.adv-present__sparks .advent__spark--star { border-radius: 1px; rotate: 45deg; }
+.adv-present__card:has(.adv-present__sparks:not(:empty)) { overflow: visible; }
+
+@media (max-width: 680px) {
+  .adv-present__inner { padding: 54px 20px 24px; }
+  .adv-present__emoji { font-size: 3rem; }
+}
+
+/* --- Advent: the gift that flies in, shakes and pops its lid --- */
+.adv-present__rays {
+  position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px 0 0 -550px;
+  background: repeating-conic-gradient(rgba(255, 230, 150, .3) 0 7deg, transparent 7deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 68%); mask-image: radial-gradient(circle, #000 0, transparent 68%);
+  opacity: 0; pointer-events: none;
+}
+.adv-gift, .adv-present__fx { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+.adv-present__fx { width: 0; height: 0; }
+.adv-gift {
+  --wa: #a32634; --wb: #66101c; --rb: #e2c27a;
+  width: 150px; height: 150px; margin: -75px 0 0 -75px;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55));
+}
+.adv-gift--event  { --wa: #21754c; --wb: #0f3c27; --rb: #f0dfae; }
+.adv-gift--finale { --wa: #e3c06b; --wb: #8f6f26; --rb: #b3202f; }
+.adv-gift--tbd    { --wa: #6b5a2e; --wb: #3a3016; --rb: #f0b44c; }
+.adv-gift__box, .adv-gift__lid {
+  position: absolute; border-radius: 7px;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 9px), var(--rb) calc(50% - 9px), var(--rb) calc(50% + 9px), transparent calc(50% + 9px)),
+    linear-gradient(160deg, var(--wa), var(--wb));
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.adv-gift__box { left: 10px; right: 10px; bottom: 4px; height: 104px; }
+.adv-gift__lid { left: 0; right: 0; bottom: 100px; height: 38px; z-index: 2; }
+.adv-gift__bow {
+  position: absolute; left: 50%; top: -26px; width: 70px; height: 34px; margin-left: -35px;
+  background:
+    radial-gradient(circle at 50% 60%, var(--rb) 0 6px, transparent 7px),
+    radial-gradient(ellipse at 24% 52%, var(--rb) 0 15px, transparent 16px),
+    radial-gradient(ellipse at 76% 52%, var(--rb) 0 15px, transparent 16px);
+}
+.adv-gift__glow {
+  position: absolute; left: 50%; top: 40%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+  background: radial-gradient(circle, #fffbe0 0, rgba(255, 224, 130, .75) 38%, transparent 70%);
+  opacity: 0; z-index: 3;
+}
+@media (max-width: 680px) { .adv-present__rays { width: 800px; height: 800px; margin: -400px 0 0 -400px; } }
+
+/* Days that have already been: a soft overlay over the wrapping (still clickable). Opened ones keep their brighter tint. */
+.page-advent .advent__door.is-past:not(.is-opened):not(.is-empty):not(.is-locked) {
+  background:
+    linear-gradient(rgba(8, 14, 34, .34), rgba(8, 14, 34, .34)),
+    linear-gradient(90deg, transparent calc(50% - 5px), var(--ribbon) calc(50% - 5px), var(--ribbon) calc(50% + 5px), transparent calc(50% + 5px)),
+    linear-gradient(0deg, transparent calc(50% - 5px), var(--ribbon) calc(50% - 5px), var(--ribbon) calc(50% + 5px), transparent calc(50% + 5px)),
+    linear-gradient(160deg, var(--wrap-a), var(--wrap-b));
+  filter: saturate(.8);
+}
+.page-advent .advent__door.is-past:not(.is-opened):hover { filter: none; }
+
+/* Every package keeps its full colour, even before its day — only days that have already been get the overlay */
+.page-advent .advent__door.is-locked { filter: none; opacity: 1; }
+.page-advent .advent__door.is-locked::after { display: none; }
+.page-advent .advent__door.is-past.is-empty:not(.is-opened) { filter: saturate(.8) brightness(.8); }
+
+/* Days that have already been stay overlaid even once opened (a bit darker than today's opened door) */
+.page-advent .advent__door.is-past.is-opened {
+  background:
+    linear-gradient(rgba(8, 14, 34, .38), rgba(8, 14, 34, .38)),
+    radial-gradient(circle at 50% 44%, rgba(255, 244, 205, .4), transparent 72%),
+    linear-gradient(160deg, color-mix(in srgb, var(--wrap-a) 52%, transparent), color-mix(in srgb, var(--wrap-b) 38%, transparent));
+  filter: saturate(.8);
 }

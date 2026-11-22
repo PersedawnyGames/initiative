@@ -154,6 +154,12 @@ const EVENTS = [
     type: 'FC Month'
   },
   {
+    date: '2026-12-01',
+    endDate: '2026-12-31',
+    title: 'Christmas Fashion',
+    type: 'FC Month'
+  },
+  {
     date: '2026-09-09',
     endDate: '2026-10-19',
     title: 'Moogle Treasure Trove: The First Hunt for Astronomy',
@@ -199,6 +205,32 @@ const EVENTS = [
     title: 'Patch 7.58',
     type: 'FF14',
     detail: 'Patch 7.58 goes live after maintenance. Crystalline Conflict Season 21 ends and the final results are announced the same day.'
+  },
+  {
+    date: '2026-11-18',
+    endDate: '2026-12-09',
+    title: 'The Path Infernal: FFXIV x FFXVI',
+    type: 'FF14',
+    detail: 'Official crossover event with Final Fantasy XVI returns, identical to previous runs (the event quest can also be replayed with Seasonal Event Replay). Rewards include the Torgal mount, the Metian Attire inspired by Clive Rosfield, a minion and orchestrion rolls. Runs 18 Nov, 8:00 GMT – 9 Dec, 14:59 GMT.'
+  },
+  {
+    date: '2026-12-01',
+    title: 'Crucible Rankings: Season 1 Ends',
+    type: 'FF14',
+    detail: 'Crucible Rankings Season 1 ends on 1 Dec at 4:59 GMT. A pre-season period follows in which Crucible Rankings can’t be played.'
+  },
+  {
+    date: '2026-12-04',
+    time: '12:00 ST',
+    title: 'Letter from the Producer LIVE XCIV',
+    type: 'FF14',
+    detail: 'Official livestream (11:00 GMT) covering updates to character creation and customisation in Evercold, with a live gameplay demonstration. Watch on YouTube, Niconico Live or Twitch. Time subject to change.'
+  },
+  {
+    date: '2026-12-08',
+    title: 'Crucible Rankings: Season 2 Starts',
+    type: 'FF14',
+    detail: 'Crucible Rankings Season 2 begins on 8 Dec at 5:00 GMT and runs until the start of Patch 8.0 maintenance. Dates and times are subject to change.'
   },
   {
     date: '2027-02-19',
@@ -375,6 +407,13 @@ const EVENTS = [
     detail: 'Another treasure hunt awaits! Grab your maps and get ready for an evening of adventure, loot and unexpected surprises!'
   },
   {
+    date: '2026-11-27',
+    time: '22:00 ST',
+    title: 'Wedding of Snow and Chonobaatar',
+    type: 'Event',
+    detail: 'Join us in celebrating the union of Snow and Chonobaatar \u2665'
+  },
+  {
     date: '2026-11-28',
     time: '20:00 ST',
     title: 'M.O.R.B.O.L. Scavenger Hunt & Glam Contest',
@@ -464,41 +503,29 @@ const EVENTS = [
     adventDay: 5
   },
   {
-    date: '2026-12-06',
-    title: '???',
-    type: 'Event',
-    adventDay: 6
-  },
-  {
     date: '2026-12-12',
     title: '???',
     type: 'Event',
     adventDay: 12
   },
   {
-    date: '2026-12-13',
+    date: '2026-12-16',
     title: '???',
     type: 'Event',
-    adventDay: 13
+    adventDay: 16
+  },
+  {
+    date: '2026-12-18',
+    title: '???',
+    type: 'Event',
+    adventDay: 18
   },
   {
     date: '2026-12-19',
-    title: '???',
+    title: 'Initiative 6-Month Anniversary',
     type: 'Event',
-    adventDay: 19
+    detail: 'Initiative turns six months old! Join us for a celebration of half a year together.'
   },
-  {
-    date: '2026-12-20',
-    title: '???',
-    type: 'Event',
-    adventDay: 20
-  },
-  {
-    date: '2026-12-24',
-    title: '???',
-    type: 'Event',
-    adventDay: 24
-  }
 ];
 
 /* --- What we do (home page cards) --------------------------------------- */
@@ -683,53 +710,81 @@ const SPROUT_MOUNTS = {
              'finale' = the Christmas finale (crown icon)
      emoji   shown next to the title once the door is opened
      extras  (optional) more things on the same day — a list of { emoji, title, text }
-   lockByDate  true = each door only opens on its own date (add ?preview to the
-               page address to open them all early); false = every door opens
-               on click, any time.
+     empty   (optional) true = nothing planned yet — the door still shows, but opens to a
+             "still being wrapped" note. Replace the line with a real one when it's decided.
+   openThrough a number N = doors 1 to N can be opened right now even before their date
+               (handy for testing); leave it out or use 0 to follow the dates only.
+   lockByDate  true = each door only opens on its own date; false = every door
+               opens on click, any time.
 -------------------------------------------------------------------------- */
 const ADVENT = {
   year: 2026,
   month: 12,
   lockByDate: true,    // true = doors unlock on their own date; false = every door opens on click
+  openThrough: 0,      // doors 1 to this number are open early, whatever the date (0 = doors only open on their own date; 24 = everything open, for testing)
+  remember: true,      // true = opened doors are remembered in the visitor's browser; false = doors close again on refresh (for testing)
+  rememberDays: 30,    // forget opened doors after this many days without visiting (the timer restarts on every visit)
   days: [
-    { day: 1,  kind: 'daily',  emoji: '🎄', title: 'Starlight Welcome',        text: 'Holiday greeting and festive FC announcement.' },
+    { day: 1,  kind: 'daily',  emoji: '🎄', title: 'Starlight Welcome & Secret Santa', text: 'Holiday greeting and festive FC announcement, plus Secret Santa: sign up and receive your gift exchange assignment.' },
     { day: 2,  kind: 'event',  emoji: '🌱', title: 'Sprout Night',             text: 'A run through the content from our earlier FC events — for sprouts and anyone who missed it the first time around.' },
     { day: 3,  kind: 'daily',  emoji: '🎁', title: 'Mystery Gift',             text: 'Chance to win a random minion, dye, or small prize.' },
     { day: 4,  kind: 'daily',  emoji: '📸', title: 'Screenshot Hunt',          text: 'Guess an Eorzean location from a screenshot.' },
     { day: 5,  kind: 'event',  emoji: '🏇', title: 'Festive Mount Parade',     text: 'Bring your favorite mount for a parade through Gridania — prizes for the coolest and the silliest rides.' },
-    { day: 6,  kind: 'event',  emoji: '🎅', title: 'Hide & Seek',              text: 'Find the hidden Santa somewhere in Eorzea.' },
-    { day: 7,  kind: 'daily',  emoji: '💌', title: 'Moogle Message',           text: 'A cute message or compliment for an FC member.' },
-    { day: 8,  kind: 'daily',  emoji: '🎲', title: 'Lucky Roll',               text: 'Roll for a chance to win a small prize.' },
-    { day: 9,  kind: 'event',  emoji: '🗺️', title: 'Treasure Maps',            text: 'Group treasure maps, portals, and loot!',
-      extras: [{ emoji: '🕵️', title: 'Guess the NPC', text: 'Identify an FFXIV character from three clues.' }] },
-    { day: 10, kind: 'daily',  emoji: '🔮', title: 'Festive Fortune',          text: 'Receive a silly Eorzean holiday prediction.' },
-    { day: 11, kind: 'daily',  emoji: '🐸', title: 'Glam Challenge',           text: 'Share your most cursed winter outfit.' },
-    { day: 12, kind: 'event',  emoji: '👗', title: 'Starlight Glamour Contest', text: 'Live fashion show with prizes for the cutest, funniest, and most creative outfits.' },
-    { day: 13, kind: 'event',  emoji: '🐥', title: 'Gold Saucer Games',        text: 'Chocobo racing, Triple Triad, and mini-game competitions.' },
-    { day: 14, kind: 'daily',  emoji: '🐱', title: 'Minion Monday',            text: 'Show everyone your favorite minion.' },
-    { day: 15, kind: 'daily',  emoji: '📖', title: 'Lore Quiz',                text: 'Answer a tricky Eorzean lore question.' },
-    { day: 16, kind: 'daily',  emoji: '🎁', title: 'Secret Santa',             text: 'Sign up and receive your gift exchange assignment.' },
-    { day: 17, kind: 'daily',  emoji: '🔎', title: 'Where Am I?',              text: 'Guess a mystery location in FFXIV.' },
-    { day: 18, kind: 'daily',  emoji: '📷', title: 'FC Memories',              text: 'Share your favorite FC screenshot or memory from this year.' },
-    { day: 19, kind: 'event',  emoji: '🧩', title: 'Starlight Scavenger Hunt', text: 'Solve riddles and explore Eorzea together to find hidden prizes.' },
-    { day: 20, kind: 'event',  emoji: '⚔️', title: 'Chaotic Duty Night',       text: 'Run group duties with silly challenges and fun restrictions.' },
-    { day: 21, kind: 'daily',  emoji: '❤️', title: 'Kindness Day',             text: 'Do something nice for another adventurer.' },
-    { day: 22, kind: 'daily',  emoji: '🎯', title: 'Holiday Bingo',            text: 'Complete some easy FFXIV-themed bingo tasks.' },
-    { day: 23, kind: 'event',  emoji: '🗺️', title: 'Treasure Maps',            text: 'Group treasure maps, portals, and loot! Everyone who joins also gets a raffle ticket and a teaser for the grand finale.' },
-    { day: 24, kind: 'finale', emoji: '🎄', title: 'Grand Starlight Finale',   text: 'Secret Santa gift exchange, FC group photo, and grand Christmas raffle!' }
+    { day: 6,  kind: 'daily',  emoji: '🟩', title: 'Discord Wordle',          text: 'Do the Wordle in Discord for a chance to win 100K gil.' },
+    { day: 7,  kind: 'daily',  emoji: '🎲', title: 'Minion Roll',              text: 'Any officer or higher can start a /roll — and the winner wins a minion!' },
+    { day: 8,  kind: 'daily',  emoji: '🎼', title: 'Orchestrion Pick',        text: 'Share the FFXIV track that puts you in the holiday mood.' },
+    { day: 9,  kind: 'event',  emoji: '🗺️', title: 'Treasure Maps',            text: 'Group treasure maps, portals, and loot!' },
+    { day: 10, kind: 'daily',  emoji: '🧣', title: 'Cozy Corner',             text: 'Screenshot the coziest spot you can find in Eorzea or at your house.' },
+    { day: 11, kind: 'daily',  emoji: '⚔️', title: 'One-Class Dungeon',       text: 'Clear a dungeon with everyone on the same class.' },
+    { day: 12, kind: 'event',  emoji: '🍿', title: 'Movie Night',             text: 'Grab your snacks for a movie night! This week’s pick will be announced in the Discord.' },
+    { day: 13, kind: 'daily',  emoji: '🐾', title: 'Festive Pets',            text: 'Post a Christmas picture of your pets.' },
+    { day: 14, kind: 'daily',  emoji: '🎲', title: 'Minion Roll',              text: 'Any officer or higher can start a /roll — and the winner wins a minion!' },
+    { day: 15, kind: 'daily',  emoji: '☁️', title: 'Cloud Gazing',            text: 'Take a photo of a real cloud and ask everyone what they see in it.' },
+    { day: 16, kind: 'event',  emoji: '🥊', title: 'FC Fight Night',           text: 'A friendly FC fight night — PvP duels and Crystalline Conflict matches between FC members. May the best fighter win!' },
+    { day: 17, kind: 'daily',  emoji: '🐻‍❄️', title: 'Polar Bear Swim',        text: 'Take a dip in the chilliest waters of Eorzea and share a screenshot of your polar bear swim.' },
+    { day: 18, kind: 'event',  emoji: '🔨', title: 'FC Crafting & Auction',    text: 'Craft together as an FC, then bid in the auction of things in the prize chest.' },
+    { day: 19, kind: 'event',  emoji: '🎂', title: 'Initiative 6-Month Anniversary', text: 'Initiative turns six months old! Join us for a celebration of half a year together.',
+      extras: [
+        { emoji: '🐥', title: 'Gold Saucer Challenge',     text: 'Chocobo racing, Triple Triad or any mini-game — share your best result.' },
+        { emoji: '📷', title: 'FC Memories',               text: 'Share your favorite FC screenshot or memory from this year.' },
+        { emoji: '🤶', title: 'Christmas Group Pic',       text: 'Get together with at least 3 FC members for a festive group picture and share it in the Discord.' }
+      ] },
+    { day: 20, kind: 'daily',  emoji: '🧙', title: 'Try Something New',       text: 'Play a job or role you rarely touch today and share how it went.' },
+    { day: 21, kind: 'daily',  emoji: '💌', title: 'Thank You Note',          text: 'Thank an FC member who helped you out this year.' },
+    { day: 22, kind: 'daily',  emoji: '🎯', title: 'Goal for 2027',           text: 'Share one FFXIV goal you want to reach next year.' },
+    { day: 23, kind: 'event',  emoji: '🗺️', title: 'Treasure Maps',            text: 'Group treasure maps, portals, and loot!' },
+    { day: 24, kind: 'finale',  emoji: '🎄', title: 'Christmas Eve Wishes',    text: 'Leave a Christmas Eve message for the FC and read everyone else’s.' }
   ]
 };
 
-/* --- Seasonal theme for the Events page ---------------------------------
-   Between `from` and `to` (inclusive, YYYY-MM-DD) events.html wears the
-   "Morbol Month" look. Outside those dates it goes back to normal by itself.
-   Try it any time by adding ?theme=morbol to any page URL (not the Advent page)
+/* --- Seasonal theme (site-wide) -----------------------------------------
+   When `enabled` is true, every page except the Advent page wears the
+   "Morbol Month" look between `from` and `to` (inclusive, YYYY-MM-DD), then
+   goes back to normal by itself. Currently switched on.
 -------------------------------------------------------------------------- */
 const EVENTS_THEME = {
+  enabled: true,    // true = the green Morbol look shows from..to (it switches itself off after 30 Nov)
   name: 'morbol',
   from: '2026-11-01',
   to:   '2026-11-30',
   label: 'Morbol Month',
   kicker: 'Heads up: the whole FC is Morbol-ized this month. Expect vines, spores and a faint, lingering smell.',
   calendarTitle: 'The Morbol calendar'
+};
+
+/* --- Christmas theme (site-wide) -----------------------------------------
+   While `enabled` is true, every page except the Advent page (which has its
+   own look) dresses up for Starlight between `from` and `to` (inclusive,
+   YYYY-MM-DD): pine-green and crimson colours, falling snow and blinking
+   string lights. For now the window is wide so it can be tested; narrow it
+   (e.g. from: '2026-12-01', to: '2026-12-31') when it should only show in
+   December. The Morbol theme (above) wins if both are on.
+-------------------------------------------------------------------------- */
+const CHRISTMAS_THEME = {
+  enabled: false,   // switch to true on 1 December to turn the Christmas look on (it shows from..to)
+  name: 'christmas',
+  from: '2026-12-01',
+  to:   '2027-01-06',
+  label: 'Starlight Season',
+  calendarTitle: 'The Starlight calendar'
 };

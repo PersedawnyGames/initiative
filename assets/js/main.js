@@ -1088,9 +1088,8 @@
 
   /* ---- Boot ------------------------------------------------------------ */
   /* ---- Advent calendar page ---------------------------------------------
-     Doors unlock on their own date (the visitor's local date); adding
-     ?preview to the page address opens them all. Opened doors are
-     remembered in the visitor's browser. ---------------------------------- */
+     Doors unlock on their own date (the visitor's local date). Opened doors
+     are remembered in the visitor's browser. ---------------------------------- */
   function renderAdvent() {
     var host = $('[data-render="advent"]');
     if (!host || typeof ADVENT === 'undefined') return;
@@ -1123,22 +1122,45 @@
     days.forEach(function (d) { byDay[d.day] = d; });
     var last  = days.length ? days[days.length - 1].day : 0;
 
-    var preview = /[?&]preview(=|&|$)/.test(location.search);
     var lockByDate = ADVENT.lockByDate !== false;
     var now     = new Date();
     var nowKey  = now.getFullYear() * 12 + now.getMonth();
     var thisKey = year * 12 + (month - 1);
     // The highest day number that is open right now.
-    var openTo  = preview || !lockByDate || nowKey > thisKey ? 99 : nowKey === thisKey ? now.getDate() : 0;
+    var openTo  = !lockByDate || nowKey > thisKey ? 99 : nowKey === thisKey ? now.getDate() : 0;
     var today   = nowKey === thisKey ? now.getDate() : 0;
+    var pastTo  = nowKey > thisKey ? 99 : today;      // days before this number have already been
+    // ADVENT.openThrough = N opens doors 1..N early (for testing).
+    var early = (typeof ADVENT.openThrough === 'number' && ADVENT.openThrough > 0) ? Math.min(ADVENT.openThrough, last) : 0;
+    var dateOpenTo = openTo;
+    if (early > openTo) openTo = early;
 
-    // Opened doors are remembered per browser; storage may be unavailable.
+    // Opened doors are remembered per browser (localStorage), with a sliding expiry:
+    // every visit refreshes the timestamp, and if the visitor stays away longer than
+    // ADVENT.rememberDays the memory is wiped and every door starts closed again.
+    // (ADVENT.remember: false skips storage entirely, so a refresh closes every door again.)
     var STORE = 'initiative-advent-' + year;
+    var persist = ADVENT.remember !== false;
+    var keepMs = (Number(ADVENT.rememberDays) > 0 ? Number(ADVENT.rememberDays) : 30) * 86400000;
     var opened = {};
-    try { opened = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { opened = {}; }
+    function save() {
+      if (!persist) return;
+      try { localStorage.setItem(STORE, JSON.stringify({ v: 2, t: Date.now(), d: opened })); } catch (e) { /* ignore */ }
+    }
+    if (persist) {
+      try {
+        var raw = JSON.parse(localStorage.getItem(STORE) || 'null');
+        if (raw && raw.v === 2 && raw.d) {
+          if (Date.now() - Number(raw.t || 0) <= keepMs) { opened = raw.d; save(); }   // still fresh: keep + refresh the clock
+          else { localStorage.removeItem(STORE); }                                     // away too long: forget
+        } else if (raw && typeof raw === 'object') {
+          opened = raw; save();                                                         // old plain {day:1} format
+        }
+      } catch (e) { opened = {}; }
+    }
     function remember(day) {
       opened[day] = 1;
-      try { localStorage.setItem(STORE, JSON.stringify(opened)); } catch (e) { /* ignore */ }
+      save();
     }
 
     var offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;   // Monday-first
@@ -1149,17 +1171,31 @@
       var locked = d.day > openTo;
       var cls = 'advent__door advent__door--' + (KINDS[d.kind] ? d.kind : 'daily') +
                 (locked ? ' is-locked' : '') +
-                (opened[d.day] && !locked ? ' is-opened' : '') +
-                (d.day === today ? ' is-today' : '');
-      return '<button type="button" class="' + cls + '" data-day="' + d.day + '" ' +
-               'aria-label="' + esc(name + ' ' + d.day + ' — ' + kind.label + (locked ? ' (locked)' : '')) + '">' +
+                ((opened[d.day] || d.day < pastTo) && !locked && !d.empty ? ' is-opened' : '') +
+                (d.empty ? ' is-empty' : '') +
+                (!locked && !d.empty && !opened[d.day] && !(d.day < pastTo) ? ' is-openable' : '') +
+                (d.day === today ? ' is-today' : '') +
+                (d.day < pastTo ? ' is-past' : '');
+      return '<button type="button" class="' + cls + '" data-day="' + d.day + '" style="--d:-' + (Math.random() * 4.5).toFixed(2) + 's" ' +
+               'aria-label="' + esc(name + ' ' + d.day + ' — ' + (d.empty ? 'still to be planned' : kind.label) + (locked ? ' (locked)' : '')) + '">' +
                '<span class="advent__num">' + d.day + '</span>' +
-               glyph(kind.icon, 'advent__ico') +
+               (d.empty ? '<span class="advent__tbd">TBD</span>' : glyph(kind.icon, 'advent__ico')) +
+               (d.empty ? '' : '<span class="advent__peek"><em>' + esc(d.emoji || '\uD83C\uDF81') + '</em><small>' + esc(d.title) + '</small></span>') +
              '</button>';
     }
 
+    var emptyCount = days.filter(function (d) { return d.empty; }).length;
+
     function statusText() {
-      if (preview) return 'Preview mode — every door is open.';
+      var base = statusBase();
+      return emptyCount ? base + ' \u00b7 ' + emptyCount + (emptyCount === 1 ? ' door is' : ' doors are') + ' still to be planned (TBD).' : base;
+    }
+
+    function statusBase() {
+      if (early && early >= last && early > dateOpenTo) return 'Every door is open for testing \u2014 tap any date to see what\u2019s behind it.';
+      if (early && early > dateOpenTo && openTo === early) {
+        return 'Doors 1 to ' + early + ' are open early \u2014 the rest unlock on their own dates, starting 1 ' + name + '.';
+      }
       if (!lockByDate) return 'Every door is open — tap any date to see what\u2019s behind it.';
       if (openTo === 0) {
         var start = new Date(year, month - 1, 1);
@@ -1180,6 +1216,7 @@
           '<span>' + glyph('gift', 'advent__ico') + 'Daily</span>' +
           '<span>' + glyph('star', 'advent__ico') + 'Event</span>' +
           '<span>' + glyph('crown', 'advent__ico') + 'Finale</span>' +
+          (emptyCount ? '<span><b class="advent__tbd advent__tbd--key">TBD</b>To plan</span>' : '') +
         '</div>' +
       '</div>' +
       '<p class="advent__status">' + esc(statusText()) + '</p>' +
@@ -1191,63 +1228,268 @@
           new Array(offset + 1).join('<span class="advent__blank"></span>') +
           days.map(doorMarkup).join('') +
         '</div>' +
-        '<div class="advent__detail" data-advent="detail" aria-live="polite">' +
-          '<p class="advent__hint">Tap a door to see what’s inside, kupo!</p>' +
-        '</div>' +
       '</div>';
 
-    var detail = $('[data-advent="detail"]', host);
+    // Doors you can still open take turns giving a little shake — random door,
+    // random strength and direction, at random moments.
+    (function wiggles() {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      function tick() {
+        var ready = $$('.advent__door.is-openable', host);
+        if (ready.length) {
+          var n = ready.length > 6 ? 2 : 1;
+          for (var i = 0; i < n; i++) {
+            var el = ready[Math.floor(Math.random() * ready.length)];
+            if (el.classList.contains('is-wiggling')) continue;
+            el.style.setProperty('--amp', (2 + Math.random() * 4.5).toFixed(1) + 'deg');
+            el.style.setProperty('--dir', Math.random() < 0.5 ? '1' : '-1');
+            el.style.setProperty('--wd', (0.45 + Math.random() * 0.45).toFixed(2) + 's');
+            el.classList.add('is-wiggling');
+            el.addEventListener('animationend', function onEnd(ev) {
+              if (ev.animationName !== 'advent-wiggle') return;
+              ev.currentTarget.classList.remove('is-wiggling');
+              ev.currentTarget.removeEventListener('animationend', onEnd);
+            });
+          }
+        }
+        setTimeout(tick, 700 + Math.random() * 2600);
+      }
+      setTimeout(tick, 500 + Math.random() * 1200);
+    })();
+
+    // Little burst of sparkles + a pop when a door is opened for the first time.
+    var SPARK_COLORS = ['#ffd36b', '#ff6b6b', '#7ee08a', '#9fdcff', '#c58bff', '#fff3c4'];
+    function burst(btn) {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      btn.classList.remove('is-popping');
+      void btn.offsetWidth;
+      btn.classList.add('is-popping');
+      var n = 18;
+      for (var i = 0; i < n; i++) {
+        var s = document.createElement('i');
+        s.className = 'advent__spark' + (i % 3 === 0 ? ' advent__spark--star' : '');
+        var ang = (Math.PI * 2 * i) / n + Math.random() * 0.4;
+        var dist = 55 + Math.random() * 55;
+        s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+        s.style.setProperty('--dy', (Math.sin(ang) * dist - 18).toFixed(0) + 'px');
+        s.style.setProperty('--c', SPARK_COLORS[i % SPARK_COLORS.length]);
+        s.style.setProperty('--s', (5 + Math.random() * 6).toFixed(1) + 'px');
+        btn.appendChild(s);
+      }
+      setTimeout(function () {
+        $$('.advent__spark', btn).forEach(function (el) { el.remove(); });
+        btn.classList.remove('is-popping');
+      }, 1100);
+    }
 
     function show(day) {
       var d = byDay[day];
       if (!d) return;
-      var kind = KINDS[d.kind] || KINDS.daily;
 
       $$('.advent__door', host).forEach(function (b) {
         b.classList.toggle('is-selected', +b.getAttribute('data-day') === day);
       });
       selected = day;
+      if (day > openTo) return;
 
-      if (day > openTo) {
-        detail.innerHTML =
-          '<div class="advent__detail-card is-locked">' +
-            glyph('lock', 'advent__detail-ico') +
-            '<div>' +
-              '<p class="advent__detail-meta">Door ' + day + '</p>' +
-              '<h3>Not yet, kupo!</h3>' +
-              '<p>This door unlocks on ' + esc(name) + ' ' + day + '. No peeking!</p>' +
-            '</div>' +
-          '</div>';
-        return;
-      }
-
+      var fresh = !opened[day] && !(day < pastTo);
       remember(day);
       var btn = $('.advent__door[data-day="' + day + '"]', host);
-      if (btn) btn.classList.add('is-opened');
+      if (btn) {
+        btn.classList.remove('is-openable');
+        btn.classList.add('is-opened');
+        if (fresh) burst(btn);
+      }
+    }
 
-      detail.innerHTML =
-        '<div class="advent__detail-card advent__detail-card--' + (KINDS[d.kind] ? d.kind : 'daily') + '">' +
-          glyph(kind.icon, 'advent__detail-ico') +
-          '<div>' +
-            '<p class="advent__detail-meta">' + esc(name + ' ' + day) + ' · ' + esc(kind.label) + '</p>' +
-            '<h3>' + (d.emoji ? '<span class="advent__emoji" aria-hidden="true">' + esc(d.emoji) + '</span> ' : '') + esc(d.title) + '</h3>' +
-            '<p>' + esc(d.text || '') + '</p>' +
-            (d.extras || []).map(function (x) {
-              return '<div class="advent__extra">' +
-                       '<p class="advent__detail-meta">Also today</p>' +
-                       '<h4>' + (x.emoji ? '<span class="advent__emoji" aria-hidden="true">' + esc(x.emoji) + '</span> ' : '') + esc(x.title) + '</h4>' +
+    // The opened gift zooms from its door to the middle of the screen: title on the
+    // package, all the text underneath. Click outside, the close button or Esc to put it back.
+    var present = (function () {
+      var layer = null, card = null, srcBtn = null, closing = false, openedAt = 0;
+      var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+      function cardHtml(d, day, kind) {
+        var ico = d.empty ? '🎁' : (d.emoji || '🎁');
+        var title = d.empty ? 'Still to be planned, kupo!' : d.title;
+        var text = d.empty
+          ? 'We haven’t decided what goes behind this door yet — got an idea? Tell the officers in the Discord!'
+          : (d.text || '');
+        return '' +
+          '<div class="adv-present__ribbon" aria-hidden="true"><i></i></div>' +
+          '<button type="button" class="adv-present__close" aria-label="Close">×</button>' +
+          '<div class="adv-present__inner">' +
+            '<div class="adv-present__emoji" aria-hidden="true">' + esc(ico) + '</div>' +
+            '<p class="adv-present__meta">' + esc(name + ' ' + day) + ' · ' + esc(d.empty ? 'To be planned' : kind.label) + '</p>' +
+            '<h3 class="adv-present__title">' + esc(title) + '</h3>' +
+            '<p class="adv-present__text">' + esc(text) + '</p>' +
+            (d.empty ? '' : (d.extras || []).map(function (x) {
+              return '<div class="adv-present__extra">' +
+                       '<p class="adv-present__meta">Also today</p>' +
+                       '<h4>' + (x.emoji ? '<span aria-hidden="true">' + esc(x.emoji) + '</span> ' : '') + esc(x.title) + '</h4>' +
                        '<p>' + esc(x.text || '') + '</p>' +
                      '</div>';
-            }).join('') +
+            }).join('')) +
           '</div>' +
-        '</div>';
-    }
+          '<div class="adv-present__sparks" aria-hidden="true"></div>';
+      }
+
+      function onKey(e) {
+        if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); close(); }
+        else if (e.key === 'Tab') { e.preventDefault(); var c = layer && $('.adv-present__close', layer); if (c) c.focus(); }
+      }
+
+      function sparks() {
+        if (reduce || !card) return;
+        var box = layer && $('.adv-present__fx', layer);
+        if (!box) return;
+        var n = 40;
+        for (var i = 0; i < n; i++) {
+          var s = document.createElement('i');
+          s.className = 'advent__spark' + (i % 3 === 0 ? ' advent__spark--star' : '');
+          var ang = (Math.PI * 2 * i) / n + Math.random() * 0.3;
+          var dist = 170 + Math.random() * 230;
+          s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+          s.style.setProperty('--dy', (Math.sin(ang) * dist * 0.8).toFixed(0) + 'px');
+          s.style.setProperty('--c', SPARK_COLORS[i % SPARK_COLORS.length]);
+          s.style.setProperty('--s', (6 + Math.random() * 7).toFixed(1) + 'px');
+          box.appendChild(s);
+        }
+        setTimeout(function () { box.innerHTML = ''; }, 1300);
+      }
+
+      function offset(btn) {           // transform that puts the card exactly over the door
+        var a = btn.getBoundingClientRect(), b = card.getBoundingClientRect();
+        return 'translate(' + ((a.left + a.width / 2) - (b.left + b.width / 2)).toFixed(1) + 'px,' +
+                              ((a.top + a.height / 2) - (b.top + b.height / 2)).toFixed(1) + 'px) scale(' +
+                              Math.max(0.08, a.width / b.width).toFixed(3) + ')';
+      }
+
+      function open(day, btn, fresh) {
+        var d = byDay[day];
+        if (!d) return;
+        if (layer) { layer.remove(); layer = null; document.removeEventListener('keydown', onKey, true); }
+        var kind = KINDS[d.kind] || KINDS.daily;
+        srcBtn = btn; closing = false;
+
+        layer = document.createElement('div');
+        layer.className = 'adv-present';
+        layer.setAttribute('role', 'dialog');
+        layer.setAttribute('aria-modal', 'true');
+        layer.setAttribute('aria-label', name + ' ' + day + ': ' + (d.empty ? 'still to be planned' : d.title));
+        var kcls = (d.empty ? 'tbd' : (KINDS[d.kind] ? d.kind : 'daily'));
+        layer.innerHTML = '<div class="adv-present__veil"></div>' +
+          '<div class="adv-present__rays" aria-hidden="true"></div>' +
+          '<div class="adv-present__card adv-present__card--' + kcls + '">' + cardHtml(d, day, kind) + '</div>' +
+          '<div class="adv-gift adv-gift--' + kcls + '" aria-hidden="true">' +
+            '<div class="adv-gift__box"></div>' +
+            '<div class="adv-gift__lid"><i class="adv-gift__bow"></i></div>' +
+            '<div class="adv-gift__glow"></div>' +
+          '</div>' +
+          '<div class="adv-present__fx" aria-hidden="true"></div>';
+        document.body.appendChild(layer);
+        document.documentElement.classList.add('adv-present-open');
+        card = $('.adv-present__card', layer);
+
+        layer.addEventListener('click', function (e) {
+          if (e.target.closest && (e.target.closest('.adv-present__close') || !e.target.closest('.adv-present__card'))) close();
+        });
+        document.addEventListener('keydown', onKey, true);
+        var closeBtn = $('.adv-present__close', layer);
+        if (closeBtn) closeBtn.focus({ preventScroll: true });
+
+        openedAt = fresh ? Date.now() : 0;
+        if (!fresh) {                                   // seen before: skip the unwrapping, just zoom the card out of its door
+          $('.adv-gift', layer).remove();
+          $('.adv-present__rays', layer).remove();
+        }
+        if (!reduce && card.animate && !fresh) {
+          var qveil = $('.adv-present__veil', layer);
+          qveil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'both' });
+          card.animate([{ transform: btn ? offset(btn) : 'scale(.7)', opacity: .5 }, { transform: 'none', opacity: 1 }],
+                       { duration: 460, easing: 'cubic-bezier(.2, .9, .25, 1.1)', fill: 'both' });
+          $$('.adv-present__inner > *', layer).forEach(function (el, i) {
+            el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+                       { duration: 300, delay: 200 + i * 60, easing: 'ease-out', fill: 'both' });
+          });
+        } else if (!reduce && card.animate) {
+          var T_FLY = 640, T_SHAKE = 560, T_OPEN = T_FLY + T_SHAKE;     // the lid comes off at T_OPEN
+          var veil = $('.adv-present__veil', layer), rays = $('.adv-present__rays', layer),
+              gift = $('.adv-gift', layer), lid = $('.adv-gift__lid', layer), glow = $('.adv-gift__glow', layer);
+
+          veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, fill: 'both' });
+
+          // 1. the wrapped gift flies from its door to the middle of the screen
+          var from = 'scale(.3)';
+          if (btn) {
+            var r = btn.getBoundingClientRect();
+            from = 'translate(' + (r.left + r.width / 2 - window.innerWidth / 2).toFixed(1) + 'px,' +
+                                  (r.top + r.height / 2 - window.innerHeight / 2).toFixed(1) + 'px) scale(' + Math.max(.15, r.width / 150).toFixed(3) + ') rotate(-14deg)';
+          }
+          gift.animate([{ transform: from, opacity: .5 }, { transform: 'translateY(-26px) scale(1.12) rotate(5deg)', opacity: 1, offset: .62 }, { transform: 'none', opacity: 1 }],
+                       { duration: T_FLY, easing: 'cubic-bezier(.25, .9, .3, 1)', fill: 'both' });
+          // 2. it shakes, building up
+          gift.animate([
+            { rotate: '0deg', scale: 1 }, { rotate: '-7deg', offset: .14 }, { rotate: '7deg', offset: .28 }, { rotate: '-9deg', offset: .43 },
+            { rotate: '9deg', offset: .58 }, { rotate: '-5deg', scale: 1.1, offset: .78 }, { rotate: '0deg', scale: 1.2 }
+          ], { duration: T_SHAKE, delay: T_FLY, easing: 'linear', fill: 'both' });
+          // 3. the lid pops off, light bursts out, sparkles fly
+          lid.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(46px, -250px) rotate(48deg)', opacity: 0 }],
+                      { duration: 700, delay: T_OPEN, easing: 'cubic-bezier(.15, .8, .3, 1)', fill: 'both' });
+          glow.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(2.6)', offset: .3 }, { opacity: 0, transform: 'scale(8)' }],
+                       { duration: 900, delay: T_OPEN, easing: 'ease-out', fill: 'both' });
+          gift.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: T_OPEN + 80, fill: 'both' });
+          rays.animate([{ opacity: 0, transform: 'scale(.25) rotate(0deg)' }, { opacity: .95, offset: .22 }, { opacity: .42, transform: 'scale(1) rotate(60deg)' }],
+                       { duration: 3600, delay: T_OPEN - 60, easing: 'ease-out', fill: 'both' });
+          setTimeout(sparks, T_OPEN);
+          // 4. the card unfolds out of the box, then its contents pop in one by one
+          card.animate([{ opacity: 0, transform: 'scale(.2) translateY(70px)' }, { opacity: 1, transform: 'scale(1.05)', offset: .68 }, { opacity: 1, transform: 'none' }],
+                       { duration: 720, delay: T_OPEN + 90, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'both' });
+          $$('.adv-present__inner > *', layer).forEach(function (el, i) {
+            var pop = el.classList.contains('adv-present__emoji');
+            el.animate(pop
+              ? [{ opacity: 0, transform: 'scale(.15) rotate(-30deg)' }, { opacity: 1, transform: 'scale(1.35) rotate(9deg)', offset: .6 }, { opacity: 1, transform: 'none' }]
+              : [{ opacity: 0, transform: 'translateY(22px) scale(.96)' }, { opacity: 1, transform: 'none' }],
+              { duration: pop ? 640 : 460, delay: T_OPEN + 330 + i * 120, easing: 'cubic-bezier(.2, .9, .3, 1.1)', fill: 'both' });
+          });
+        }
+      }
+
+      function close() {
+        if (!layer || closing) return;
+        closing = true;
+        document.removeEventListener('keydown', onKey, true);
+        var el = layer, c = card, btn = srcBtn;
+        function done() {
+          el.remove();
+          if (layer === el) { layer = null; card = null; }
+          document.documentElement.classList.remove('adv-present-open');
+          if (btn && btn.focus) btn.focus({ preventScroll: true });
+          closing = false;
+        }
+        if (reduce || !c.animate) { done(); return; }
+        if (Date.now() - openedAt < 1100) {            // closed while the gift is still on its way: just fade it out
+          var f = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'both' });
+          f.onfinish = done;
+          return;
+        }
+        var veil = $('.adv-present__veil', el), rays = $('.adv-present__rays', el);
+        veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'both' });
+        if (rays) rays.animate([{ opacity: .4 }, { opacity: 0 }], { duration: 300, fill: 'both' });
+        var a = c.animate([{ transform: 'none', opacity: 1 }, { transform: btn ? offset(btn) : 'scale(.7)', opacity: 0 }],
+                          { duration: 360, easing: 'cubic-bezier(.5, 0, .75, 0)', fill: 'both' });
+        a.onfinish = done;
+      }
+
+      return { open: open, close: close };
+    })();
 
     host.addEventListener('click', function (e) {
       var btn = e.target.closest && e.target.closest('.advent__door');
       if (!btn) return;
       var day = +btn.getAttribute('data-day');
+      var fresh = !opened[day] && !(day < pastTo) && day <= openTo;
       show(day);
+      if (day <= openTo) present.open(day, btn, fresh);
       if (day > openTo) {
         btn.classList.remove('is-shaking');
         void btn.offsetWidth;                // restart the animation
@@ -1255,8 +1497,6 @@
       }
     });
 
-    // Start on today's door when the calendar is running.
-    if (today && byDay[today] && today <= openTo) show(today);
   }
 
   /* ---- Advent page: falling snow and sparkles --------------------------- */
@@ -1281,7 +1521,7 @@
     sky.appendChild(frag);
   }
 
-  /* ---- Advent page: countdown to the finale ------------------------------ */
+  /* ---- Advent page: countdown to Christmas Eve ------------------------------ */
   function initAdventHero() {
     var el = $('[data-advent="countdown-text"]');
     if (!el || typeof ADVENT === 'undefined' || !ADVENT.days.length) return;
@@ -1298,22 +1538,19 @@
     var plural   = function (n) { return n + (n === 1 ? ' day' : ' days'); };
 
     if (days < 0)        el.textContent = 'Happy holidays from Initiative — see you next Starlight!';
-    else if (days === 0) el.textContent = 'Tonight: the Grand Starlight Finale!';
-    else if (toOpen > 0) el.textContent = 'The doors open in ' + plural(toOpen) + ' · Grand Starlight Finale in ' + plural(days);
-    else                 el.textContent = plural(days) + ' until the Grand Starlight Finale';
+    else if (days === 0) el.textContent = 'Tonight: it\u2019s Christmas Eve!';
+    else if (toOpen > 0) el.textContent = 'The doors open in ' + plural(toOpen) + ' · Christmas Eve in ' + plural(days);
+    else                 el.textContent = plural(days) + ' until Christmas Eve';
   }
 
   /* ---- Events page: seasonal "Morbol Month" theme ------------------------
-     Active between EVENTS_THEME.from and .to (see data.js). For testing,
-     events.html?theme=morbol forces it on and ?theme=off forces it off. --- */
+     Active between EVENTS_THEME.from and .to (see data.js). --------------- */
   function initEventsTheme() {
     if (typeof EVENTS_THEME === 'undefined' || document.body.classList.contains('page-advent')) return;
 
     var t = new Date();
     var iso = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
-    var on  = iso >= EVENTS_THEME.from && iso <= EVENTS_THEME.to;
-    if (/[?&]theme=off(&|$)/.test(location.search)) on = false;
-    if (new RegExp('[?&]theme=' + EVENTS_THEME.name + '(&|$)').test(location.search)) on = true;
+    var on  = EVENTS_THEME.enabled !== false && iso >= EVENTS_THEME.from && iso <= EVENTS_THEME.to;
     if (!on) return;
 
     document.body.classList.add('theme-' + EVENTS_THEME.name);
@@ -1377,9 +1614,210 @@
     if (calHead && EVENTS_THEME.calendarTitle) calHead.textContent = EVENTS_THEME.calendarTitle;
   }
 
+  /* ---- Christmas theme (every page except Advent) ----------------------
+     See CHRISTMAS_THEME in data.js. Skipped when the Morbol theme is active. */
+  function initChristmasTheme() {
+    if (typeof CHRISTMAS_THEME === 'undefined') return;
+    var body = document.body;
+    if (body.classList.contains('page-advent') || body.classList.contains('theme-morbol')) return;
+
+    var t = new Date();
+    var iso = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+    var on  = CHRISTMAS_THEME.enabled !== false && iso >= CHRISTMAS_THEME.from && iso <= CHRISTMAS_THEME.to;
+    if (!on) return;
+
+    body.classList.add('theme-' + CHRISTMAS_THEME.name);
+
+    var glow = document.createElement('div');
+    glow.className = 'xm-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    var snow = document.createElement('div');
+    snow.className = 'xm-snow';
+    snow.setAttribute('aria-hidden', 'true');
+    body.insertBefore(snow, body.firstChild);
+    body.insertBefore(glow, body.firstChild);
+
+    var small = window.innerWidth < 680;
+    var still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    // Night sky: drifting aurora, twinkling stars, a big moon and the odd shooting star.
+    var sky = document.createElement('div');
+    sky.className = 'xm-sky';
+    sky.setAttribute('aria-hidden', 'true');
+    var skyHtml = '<div class="xm-aurora"><i></i><i></i><i></i></div><div class="xm-moon"></div>';
+    for (var si = 0; si < (small ? 36 : 80); si++) {
+      var big = si % 9 === 0;
+      skyHtml += '<b class="xm-star' + (big ? ' xm-star--gold' : '') + '" style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' +
+                 (Math.random() * 100).toFixed(1) + '%;--s:' + (big ? 9 + Math.random() * 7 : 1.5 + Math.random() * 2.5).toFixed(1) + 'px;--t:' +
+                 (1.6 + Math.random() * 3.4).toFixed(1) + 's;--dl:-' + (Math.random() * 5).toFixed(1) + 's"></b>';
+    }
+    if (!still) {
+      for (var ci = 0; ci < 3; ci++) {
+        skyHtml += '<u class="xm-comet" style="--y:' + (6 + Math.random() * 38).toFixed(0) + '%;--x:' + (Math.random() * 40).toFixed(0) + '%;--dl:' +
+                   (ci * 7 + Math.random() * 4).toFixed(1) + 's;--du:' + (16 + Math.random() * 10).toFixed(1) + 's"></u>';
+      }
+    }
+    sky.innerHTML = skyHtml;
+    body.insertBefore(sky, body.firstChild);
+
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < (small ? 46 : 100); i++) {
+        var glyph = i % 7 === 0;
+        var size = glyph ? 10 + Math.random() * 10 : 2.5 + Math.random() * 6.5;
+        var f = document.createElement('span');
+        f.className = 'xm-flake' + (glyph ? ' xm-flake--glyph' : '') + (!glyph && size > 7 ? ' xm-flake--near' : '');
+        if (glyph) { f.textContent = '\u2744'; f.style.fontSize = size.toFixed(1) + 'px'; }
+        else f.style.width = f.style.height = size.toFixed(1) + 'px';
+        f.style.left = (Math.random() * 100).toFixed(1) + '%';
+        f.style.opacity = (0.4 + Math.random() * 0.55).toFixed(2);
+        f.style.animationDuration = (7 + Math.random() * 13).toFixed(1) + 's,' + (3 + Math.random() * 4).toFixed(1) + 's' + (glyph ? ',' + (5 + Math.random() * 6).toFixed(1) + 's' : '');
+        f.style.animationDelay = '-' + (Math.random() * 18).toFixed(1) + 's,-' + (Math.random() * 6).toFixed(1) + 's' + (glyph ? ',-' + (Math.random() * 6).toFixed(1) + 's' : '');
+        frag.appendChild(f);
+      }
+      snow.appendChild(frag);
+    }
+
+    // String lights draped across the top of the banner / hero.
+    var banner = $('.page-banner') || $('.hero');
+    if (banner) {
+      var a = document.createElement('div'); a.className = 'xm-lights xm-lights--a'; a.setAttribute('aria-hidden', 'true');
+      var b = document.createElement('div'); b.className = 'xm-lights xm-lights--b'; b.setAttribute('aria-hidden', 'true');
+      banner.insertBefore(b, banner.firstChild);
+      banner.insertBefore(a, banner.firstChild);
+
+      // Baubles dangling from the string lights, each swinging on its own beat.
+      var BAUBLE = ['#d6342f', '#e8c45a', '#4aa3ff', '#c9302c', '#f4f1e8', '#8f6bff', '#2fbf8a'];
+      var nb = Math.max(4, Math.round((banner.clientWidth || window.innerWidth) / (small ? 120 : 170)));
+      var bh = '<div class="xm-baubles" aria-hidden="true">';
+      for (var k = 0; k < nb; k++) {
+        bh += '<i class="xm-bauble" style="left:' + (((k + 0.3 + Math.random() * 0.4) / nb) * 100).toFixed(1) + '%;--len:' + (18 + Math.random() * 46).toFixed(0) +
+              'px;--c:' + BAUBLE[k % BAUBLE.length] + ';--sw:' + (2.6 + Math.random() * 2.4).toFixed(1) + 's;--dl:-' + (Math.random() * 4).toFixed(1) + 's;--r:' + (5 + Math.random() * 6).toFixed(0) + 'deg"></i>';
+      }
+      banner.insertAdjacentHTML('afterbegin', bh + '</div>');
+    }
+
+    // A little shower of snowflakes and gold stars (used for clicks and for the sleigh).
+    function popAt(x, y, n) {
+      for (var q = 0; q < n; q++) {
+        var p = document.createElement('i');
+        p.className = 'xm-pop';
+        p.textContent = q % 3 === 0 ? '❄' : '✦';
+        var ang = (Math.PI * 2 * q) / n + Math.random() * 0.5, d = 34 + Math.random() * 42;
+        p.style.left = x + 'px';
+        p.style.top = y + 'px';
+        p.style.setProperty('--dx', (Math.cos(ang) * d).toFixed(0) + 'px');
+        p.style.setProperty('--dy', (Math.sin(ang) * d - 14).toFixed(0) + 'px');
+        p.style.color = q % 3 === 0 ? '#cfe9ff' : (q % 2 ? '#ffd86b' : '#ff7d78');
+        document.body.appendChild(p);
+        (function (el) { setTimeout(function () { el.remove(); }, 900); })(p);
+      }
+    }
+
+    if (!still) {
+      document.addEventListener('click', function (e) { popAt(e.clientX, e.clientY, 9); });
+
+      // Every now and then a sleigh of little snow sprites sails across the sky. Click it for a greeting.
+      var SPRITE = function (cx, cy, hue) {
+        return '<g class="xm-sp">' +
+          '<g class="xm-sw"><path d="M' + (cx - 6) + ' ' + (cy - 4) + ' L' + (cx - 26) + ' ' + (cy - 20) + ' L' + (cx - 20) + ' ' + (cy - 2) + ' L' + (cx - 28) + ' ' + (cy + 8) + ' Z" fill="#cfeaff" opacity=".85" stroke="#fff" stroke-width="1"/></g>' +
+          '<g class="xm-sw"><path d="M' + (cx + 6) + ' ' + (cy - 4) + ' L' + (cx + 26) + ' ' + (cy - 20) + ' L' + (cx + 20) + ' ' + (cy - 2) + ' L' + (cx + 28) + ' ' + (cy + 8) + ' Z" fill="#cfeaff" opacity=".85" stroke="#fff" stroke-width="1"/></g>' +
+          '<ellipse cx="' + (cx - 7) + '" cy="' + (cy + 17) + '" rx="6" ry="3.4" fill="#eaf4ff"/><ellipse cx="' + (cx + 7) + '" cy="' + (cy + 17) + '" rx="6" ry="3.4" fill="#eaf4ff"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="16" fill="url(#xmBody)"/>' +
+          '<circle cx="' + (cx - 11) + '" cy="' + (cy + 4) + '" r="4.2" fill="#fff"/><circle cx="' + (cx + 11) + '" cy="' + (cy + 4) + '" r="4.2" fill="#fff"/>' +
+          '<path d="M' + (cx - 14) + ' ' + (cy - 7) + ' Q' + cx + ' ' + (cy - 34) + ' ' + (cx + 15) + ' ' + (cy - 9) + ' Z" fill="' + hue + '"/>' +
+          '<path d="M' + (cx - 15.5) + ' ' + (cy - 7) + ' Q' + cx + ' ' + (cy - 3) + ' ' + (cx + 16.5) + ' ' + (cy - 8) + '" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="' + (cx + 15) + '" cy="' + (cy - 24) + '" r="4.2" fill="#fff"/>' +
+          '<circle cx="' + (cx - 5) + '" cy="' + (cy + 2) + '" r="2.1" fill="#26324a"/><circle cx="' + (cx + 5) + '" cy="' + (cy + 2) + '" r="2.1" fill="#26324a"/>' +
+          '<circle cx="' + (cx - 4.4) + '" cy="' + (cy + 1.3) + '" r=".7" fill="#fff"/><circle cx="' + (cx + 5.6) + '" cy="' + (cy + 1.3) + '" r=".7" fill="#fff"/>' +
+          '<circle cx="' + (cx - 9) + '" cy="' + (cy + 7) + '" r="2.6" fill="#ff9fa0" opacity=".55"/><circle cx="' + (cx + 9) + '" cy="' + (cy + 7) + '" r="2.6" fill="#ff9fa0" opacity=".55"/>' +
+          '<path d="M' + (cx - 3) + ' ' + (cy + 7) + ' Q' + cx + ' ' + (cy + 10) + ' ' + (cx + 3) + ' ' + (cy + 7) + '" stroke="#26324a" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+          '</g>';
+      };
+      var SLEIGH_SVG =
+        '<svg viewBox="0 0 360 110" width="100%" aria-hidden="true"><defs><radialGradient id="xmBody" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe2f7"/></radialGradient></defs>' +
+          '<path d="M0 101 Q64 110 128 99 Q150 95 152 80" stroke="#e8c45a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M30 90 L30 100 M100 92 L100 101" stroke="#e8c45a" stroke-width="3"/>' +
+          '<path d="M12 56 Q14 88 46 90 L118 90 Q138 90 142 66 L142 50 Q122 60 100 56 L44 56 Q22 56 12 40 Z" fill="#c9302c" stroke="#e8c45a" stroke-width="3" stroke-linejoin="round"/>' +
+          '<path d="M24 70 H128" stroke="#e8c45a" stroke-width="2" opacity=".8"/>' +
+          '<rect x="34" y="34" width="26" height="24" rx="3" fill="#2fbf8a"/><path d="M47 34 V58 M34 46 H60" stroke="#fff3c4" stroke-width="3"/>' +
+          '<rect x="64" y="24" width="22" height="34" rx="3" fill="#4aa3ff"/><path d="M75 24 V58 M64 40 H86" stroke="#fff3c4" stroke-width="3"/>' +
+          '<rect x="90" y="38" width="22" height="20" rx="3" fill="#8f6bff"/><path d="M101 38 V58 M90 48 H112" stroke="#fff3c4" stroke-width="3"/>' +
+          '<path d="M142 66 Q175 64 196 66 M142 70 Q205 74 248 70 M142 74 Q250 84 298 70" stroke="#e8c45a" stroke-width="1.6" fill="none" opacity=".9"/>' +
+          SPRITE(210, 66, '#d6342f') + SPRITE(262, 70, '#2fbf8a') + SPRITE(314, 66, '#d6342f') +
+        '</svg>';
+
+      var flying = false;
+      function launchSleigh() {
+        if (flying || document.hidden) { scheduleSleigh(8000); return; }
+        flying = true;
+        var rev = Math.random() < 0.5;
+        var du = 17 + Math.random() * 6;
+        var el = document.createElement('div');
+        el.className = 'xm-sleigh' + (rev ? ' xm-sleigh--rev' : '');
+        el.setAttribute('aria-hidden', 'true');
+        el.style.setProperty('--y', (12 + Math.random() * 28).toFixed(0) + '%');
+        el.style.setProperty('--du', du.toFixed(1) + 's');
+        el.innerHTML = '<div class="xm-sleigh__in">' + SLEIGH_SVG + '</div>';
+        document.body.appendChild(el);
+
+        var dust = setInterval(function () {
+          var r = el.getBoundingClientRect();
+          var d = document.createElement('i');
+          d.className = 'xm-dust';
+          d.textContent = Math.random() < 0.5 ? '✦' : '•';
+          d.style.left = (rev ? r.right - 20 : r.left + 20) + 'px';
+          d.style.top = (r.top + 44 + Math.random() * 30) + 'px';
+          d.style.setProperty('--dx', ((rev ? 1 : -1) * (10 + Math.random() * 20)).toFixed(0) + 'px');
+          document.body.appendChild(d);
+          setTimeout(function () { d.remove(); }, 1300);
+        }, 120);
+
+        var inner = $('.xm-sleigh__in', el);
+        inner.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var r = el.getBoundingClientRect();
+          popAt(e.clientX, e.clientY, 18);
+          if (!$('.xm-sleigh__say', el)) {
+            var say = document.createElement('span');
+            say.className = 'xm-sleigh__say';
+            say.textContent = ['Merry Starlight!', 'Happy holidays!', 'Gifts for everyone!'][Math.floor(Math.random() * 3)];
+            el.appendChild(say);
+            setTimeout(function () { say.remove(); }, 2100);
+          }
+        });
+
+        el.addEventListener('animationend', function (ev) {
+          if (ev.target !== el) return;
+          clearInterval(dust);
+          el.remove();
+          flying = false;
+          scheduleSleigh();
+        });
+      }
+      function scheduleSleigh(ms) {
+        setTimeout(launchSleigh, ms || (45000 + Math.random() * 60000));
+      }
+      scheduleSleigh(7000);     // the first one shows up a few seconds after the page loads
+    }
+
+    var label = CHRISTMAS_THEME.label || 'Starlight Season';
+    var pageBanner = $('.page-banner');
+    if (pageBanner) {
+      var eyebrow = $('.eyebrow', pageBanner);
+      if (eyebrow) eyebrow.textContent = label;
+    }
+    var tag = $('.hero .hero__tag');
+    if (tag) tag.textContent = label + ' · Light · Alpha';
+
+    var calHead = $('[data-render="calendar"]') && $('.section-head h2');
+    if (calHead && CHRISTMAS_THEME.calendarTitle) calHead.textContent = CHRISTMAS_THEME.calendarTitle;
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     initNav();
     initEventsTheme();   // before anything renders, so it can re-label the banner
+    initChristmasTheme();
     initFcBindings();
     initLiveFc();
     renderActivities();
