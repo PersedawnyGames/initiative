@@ -760,10 +760,10 @@ const ADVENT = {
 /* --- Seasonal theme (site-wide) -----------------------------------------
    When `enabled` is true, every page except the Advent page wears the
    "Morbol Month" look between `from` and `to` (inclusive, YYYY-MM-DD), then
-   goes back to normal by itself. Currently switched on.
+   goes back to normal by itself. Currently switched off.
 -------------------------------------------------------------------------- */
 const EVENTS_THEME = {
-  enabled: true,    // true = the green Morbol look shows from..to (it switches itself off after 30 Nov)
+  enabled: false,   // true = the green Morbol look shows from..to
   name: 'morbol',
   from: '2026-11-01',
   to:   '2026-11-30',
@@ -781,9 +781,9 @@ const EVENTS_THEME = {
    December. The Morbol theme (above) wins if both are on.
 -------------------------------------------------------------------------- */
 const CHRISTMAS_THEME = {
-  enabled: false,   // switch to true on 1 December to turn the Christmas look on (it shows from..to)
+  enabled: true,    // true = the Christmas look shows from..to
   name: 'christmas',
-  from: '2026-12-01',
+  from: '2026-11-01',
   to:   '2027-01-06',
   label: 'Starlight Season',
   calendarTitle: 'The Starlight calendar'
