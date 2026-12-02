@@ -889,6 +889,7 @@
             (localTime ? ' <small>(' + esc(localTime) + ' your time)</small>' : '') +
           '</p>' +
           (ev.detail ? '<p>' + esc(ev.detail) + '</p>' : '') +
+          (ev.image ? '<img class="cal__poster" src="' + esc(ev.image) + '" alt="' + esc(ev.title) + ' \u2014 event poster" loading="lazy">' : '') +
         '</div>';
       detailEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
@@ -991,6 +992,7 @@
                (ev.time ? '<p class="cal__card-time">' + esc(ev.time) +
                  (localTime ? ' <small>(' + esc(localTime) + ' your time)</small>' : '') + '</p>' : '') +
                (ev.detail ? '<p class="cal__card-detail">' + esc(ev.detail) + '</p>' : '') +
+               (ev.image ? '<img class="cal__poster" src="' + esc(ev.image) + '" alt="' + esc(ev.title) + ' \u2014 event poster" loading="lazy">' : '') +
              '</article>';
     }
 

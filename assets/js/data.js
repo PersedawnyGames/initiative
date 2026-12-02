@@ -233,6 +233,38 @@ const EVENTS = [
     detail: 'Crucible Rankings Season 2 begins on 8 Dec at 5:00 GMT and runs until the start of Patch 8.0 maintenance. Dates and times are subject to change.'
   },
   {
+    date: '2026-12-01',
+    title: 'Moogle Treasure Trove: The Second Hunt for Astronomy',
+    type: 'FF14',
+    detail: 'Official seasonal event, second part of the two-part special tied to Evercold. Earn irregular tomestones of astronomy II from duties (Level Sync must be on in unrestricted parties; not awarded with Duty Support or squadrons) and complete minimog/ultimog challenges for uolon horn vouchers. Rewards: a dodo horn, a diamond gwiber trumpet and the uolon horn. New this hunt: 30 tomestones buy one voucher, and First Hunt vouchers still work. Starts 1 Dec; the end date has not been announced.'
+  },
+  {
+    date: '2026-12-01',
+    title: 'Cross-region Data Center Travel',
+    type: 'FF14',
+    detail: 'Temporary cross-region travel opens during maintenance: North America ↔ Europe, plus routes to Oceania. Meant to ease congestion around Patch 8.0 and may become permanent depending on feedback.'
+  },
+  {
+    date: '2026-12-01',
+    title: 'The Road to Evercold Promotion',
+    type: 'FF14',
+    detail: 'Official promotion with the longest free login campaign ever (play free for up to 30 days) and Tales of Adventure: Winter’s Prelude available for a limited time. See the Road to Evercold special site for details.'
+  },
+  {
+    date: '2026-12-04',
+    time: '20:00 ST',
+    title: 'Wedding of ElKa BeeR & Sophya Hailgard',
+    type: 'Event',
+    image: 'assets/img/events/2026-12-04.jpg',
+    detail: 'You are invited to join a celebration of love and forever: the wedding of ElKa BeeR & Sophya Hailgard. “Together, our adventure continues…” Starts 22:00 (UTC+3), which is 20:00 server time. Heads up: this overlaps Friendslop Friday.'
+  },
+  {
+    date: '2027-03-27',
+    title: 'FFXIV Orchestra Concert: Bangkok',
+    type: 'FF14',
+    detail: 'Real-world concert on the Eorzean Symphony World Tour at Prince Mahidol Hall, Bangkok. The tour continues in London on 6 April.'
+  },
+  {
     date: '2027-02-19',
     endDate: '2027-02-23',
     title: 'FFXIV: Evercold Launch',
@@ -498,9 +530,10 @@ const EVENTS = [
   },
   {
     date: '2026-12-05',
-    title: '???',
+    time: '20:00 ST',
+    title: 'Festive Mount Parade',
     type: 'Event',
-    adventDay: 5
+    detail: 'Starlight season is here, and we’re riding out in style! 🌟 We gather in the big cities on foot, then ride out in one big line of festive mounts across the Coerthas Central Highlands. Bring your best holiday glam and your favourite mount. Prizes for the coolest, silliest and most festive.'
   },
   {
     date: '2026-12-12',
@@ -729,7 +762,7 @@ const ADVENT = {
     { day: 2,  kind: 'event',  emoji: '🌱', title: 'Sprout Night',             text: 'A run through the content from our earlier FC events — for sprouts and anyone who missed it the first time around.' },
     { day: 3,  kind: 'daily',  emoji: '🎁', title: 'Mystery Gift',             text: 'Chance to win a random minion, dye, or small prize.' },
     { day: 4,  kind: 'daily',  emoji: '📸', title: 'Screenshot Hunt',          text: 'Guess an Eorzean location from a screenshot.' },
-    { day: 5,  kind: 'event',  emoji: '🏇', title: 'Festive Mount Parade',     text: 'Bring your favorite mount for a parade through Gridania — prizes for the coolest and the silliest rides.' },
+    { day: 5,  kind: 'event',  emoji: '🏇', title: 'Festive Mount Parade',     text: 'Starlight season is here, and we’re riding out in style! 🌟 We gather in the big cities on foot, then ride out in one big line of festive mounts across the Coerthas Central Highlands. Bring your best holiday glam and your favourite mount. Prizes for the coolest, silliest and most festive.' },
     { day: 6,  kind: 'daily',  emoji: '🟩', title: 'Discord Wordle',          text: 'Do the Wordle in Discord for a chance to win 100K gil.' },
     { day: 7,  kind: 'daily',  emoji: '🎲', title: 'Minion Roll',              text: 'Any officer or higher can start a /roll — and the winner wins a minion!' },
     { day: 8,  kind: 'daily',  emoji: '🎼', title: 'Orchestrion Pick',        text: 'Share the FFXIV track that puts you in the holiday mood.' },

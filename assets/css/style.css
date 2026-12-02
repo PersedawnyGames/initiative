@@ -795,6 +795,16 @@ input:focus {
 .cal__detail-meta { margin: 0 0 8px; font-size: .8rem; color: var(--muted); }
 .cal__detail-card p:last-child { margin-bottom: 0; font-size: .88rem; color: var(--muted); }
 .cal__detail-meta small { font-size: .85em; }
+.cal__poster {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 14px 0 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
 .cal__detail-close {
   position: absolute;
   top: 8px;
