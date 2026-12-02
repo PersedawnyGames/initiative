@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Initiative — Sprout Night sign-ups (sprout.html)
+   Initiative — Duty Night sign-ups (duty.html)
    Builds on the tokens in style.css.
    ========================================================================== */
 
@@ -547,3 +547,12 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
 }
 .sn-toast.is-error { border-color: var(--role-dps); }
+
+/* ---- What people can play / want to play (free-text answers) ------------ */
+.sn-play__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.sn-play__title { margin: 0 0 8px; font-size: .86rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sn-play__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.sn-play__list li { padding: 8px 10px; background: var(--bg-alt); border: 1px solid var(--line); border-radius: 8px; }
+.sn-play__who { display: block; font-size: .78rem; font-weight: 600; color: var(--gold); margin-bottom: 2px; }
+.sn-play__text { display: block; font-size: .88rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .sn-play__cols { grid-template-columns: 1fr; } }

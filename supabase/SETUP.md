@@ -1,6 +1,6 @@
-# Sprout Night sign-ups: one-time setup
+# Duty Night sign-ups: one-time setup
 
-The sign-up page (`sprout.html`) needs a free **Supabase** database with **Discord login**
+The sign-up page (`duty.html`) needs a free **Supabase** database with **Discord login**
 switched on. You only do this once, and it takes about 20–30 minutes.
 Until it's done, the page shows a friendly "sign-ups aren't switched on yet" note.
 
@@ -71,12 +71,12 @@ Commit and push like any other change to the site:
 
 ```
 git add .
-git commit -m "Add Sprout Night sign-ups"
+git commit -m "Add Duty Night sign-ups"
 git push
 ```
 
 GitHub Pages updates in a minute or so. Then open
-<https://initiative.persedawny.dev/sprout.html> and log in with Discord to try it.
+<https://initiative.persedawny.dev/duty.html> and log in with Discord to try it.
 
 ## 7. Make yourself a host
 
@@ -98,15 +98,15 @@ Do the same for any other officer who should be able to tidy up the list.
 
 ## Day to day
 
-- **New Sprout Night?** Add it to `EVENTS` in `assets/js/data.js` like you already do.
-  Any event titled **Sprout Night** gets a sign-up tab automatically. Add a
+- **New Duty Night?** Add it to `EVENTS` in `assets/js/data.js` like you already do.
+  Any event titled **Duty Night** (or the older "Sprout Night") gets a sign-up tab automatically. Add a
   `content:` line to show what you're running:
 
   ```js
   {
     date: '2026-12-02',
     time: '20:00 ST',
-    title: 'Sprout Night',
+    title: 'Duty Night',
     type: 'Raid',
     content: 'Shadowbringers Extremes',
     detail: '…'
@@ -119,7 +119,7 @@ Do the same for any other officer who should be able to tidy up the list.
   needs which mount, so you can decide on the night. Add something to that list and
   it becomes a choice automatically.
 
-- **Nights with a set plan:** add a `mounts:` line to a Sprout Night so people can tick the mounts
+- **Nights with a set plan:** add a `mounts:` line to a Duty Night so people can tick the mounts
   they still need from that content. The roster then shows how many people need each one:
 
   ```js

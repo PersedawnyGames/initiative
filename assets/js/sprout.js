@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Initiative — Sprout Night sign-ups (sprout.html)
+   Initiative — Duty Night sign-ups (duty.html)
    --------------------------------------------------------------------------
-   Nights come from EVENTS in data.js: every event titled "Sprout Night"
+   Nights come from EVENTS in data.js: every event titled "Duty Night" (or the older "Sprout Night")
    (today or later) gets a tab. Add an optional `content:` line to an event
    to say what we're running, e.g.  content: 'Shadowbringers Extremes'.
 
@@ -145,7 +145,7 @@
     if (typeof EVENTS === 'undefined') return [];
     var today = todayST();
     return EVENTS
-      .filter(function (e) { return e && /sprout night/i.test(e.title || '') && e.date >= today; })
+      .filter(function (e) { return e && /(duty|sprout) night/i.test(e.title || '') && e.date >= today; })
       .map(function (e) {
         var m = /(\d{1,2}):(\d{2})/.exec(e.time || '');
         var sets = [].concat(e.mounts || []).map(function (key) {
@@ -161,6 +161,7 @@
           start: m ? stToDate(e.date, +m[1], +m[2]) : null,
           title: e.title,
           content: e.content || '',
+          closed: e.signups === false,   // signups: false in data.js closes sign-ups for the night
           detail: e.detail || '',
           mountSets: sets,
           mountNames: mountNames
@@ -270,7 +271,11 @@
     });
   }
 
-  function isOpenNight(night) { return night && !night.mountSets.length; }
+  // The old tick-box "vote for content" picker is retired: Duty Night now uses the
+  // two free-text boxes (can play / want to play). Flip to true to bring it back.
+  var VOTE_ON_CONTENT = false;
+
+  function isOpenNight(night) { return VOTE_ON_CONTENT && night && !night.mountSets.length; }
 
   // Which mount names count for this sign-up on this night.
   function allowedMounts(night, wanted) {
@@ -340,6 +345,26 @@
     '</section>';
   }
 
+  // Everyone's own words: what they can play, and what they'd want to play.
+  function renderPlayNotes(rows) {
+    if (!hasPlay) return '';
+    var active = rows.filter(function (r) { return r.status !== 'out'; });
+    function col(title, key) {
+      var list = active.filter(function (r) { return r[key]; });
+      return '<div class="sn-play__col"><h4 class="sn-play__title">' + title + '</h4>' +
+        (list.length
+          ? '<ul class="sn-play__list">' + list.map(function (r) {
+              return '<li><span class="sn-play__who">' + esc(r.character) + '</span><span class="sn-play__text">' + esc(r[key]) + '</span></li>';
+            }).join('') + '</ul>'
+          : '<p class="sn-muted sn-play__none">Nobody has written anything yet.</p>') +
+        '</div>';
+    }
+    return '<section class="sn-mounts sn-play">' +
+      '<h3 class="sn-group__title">💬 What people can play &amp; want to play</h3>' +
+      '<div class="sn-play__cols">' + col('✅ Can play', 'can_play') + col('⭐ Want to play', 'want_play') + '</div>' +
+    '</section>';
+  }
+
   function renderMountTally(night, rows) {
     if (!night.mountSets.length) return '';
     var active = rows.filter(function (r) { return r.status !== 'out'; });
@@ -400,7 +425,7 @@
     var host = el('night');
     var n = state.nights.find(function (x) { return x.date === state.selected; });
     if (!n) {
-      host.innerHTML = '<div class="empty-state">No Sprout Nights are on the calendar right now. Keep an eye on the <a href="events.html">events page</a> or the Discord.</div>';
+      host.innerHTML = '<div class="empty-state">No Duty Nights are on the calendar right now. Keep an eye on the <a href="events.html">events page</a> or the Discord.</div>';
       return;
     }
 
@@ -465,7 +490,8 @@
     }
 
     var mounts = sb && state.loaded ? (isOpenNight(n) ? renderWishTally(n, rows) : renderMountTally(n, rows)) : '';
-    host.innerHTML = head + (sb ? counts : '') + mounts + '<div class="sn-roster">' + body + '</div>';
+    var play = sb && state.loaded ? renderPlayNotes(rows) : '';
+    host.innerHTML = head + (sb ? counts : '') + mounts + play + '<div class="sn-roster">' + body + '</div>';
   }
 
   /* ---- Rendering: my sign-up form ------------------------------------- */
@@ -476,10 +502,20 @@
     if (!sb || !state.selected) { host.innerHTML = ''; host.hidden = true; return; }
     host.hidden = false;
 
+    var thisNight = state.nights.find(function (x) { return x.date === state.selected; });
+    if (thisNight && thisNight.closed) {
+      host.innerHTML =
+        '<div class="sn-card sn-card--cta">' +
+          '<h3>Sign-ups are closed</h3>' +
+          '<p>Sign-ups for this night are closed. Check the <a href="events.html">events page</a> or the Discord for the next Duty Night.</p>' +
+        '</div>';
+      return;
+    }
+
     if (!state.user) {
       host.innerHTML =
         '<div class="sn-card sn-card--cta">' +
-          '<h3>Join this Sprout Night</h3>' +
+          '<h3>Join this Duty Night</h3>' +
           '<p>Log in with Discord, pick your role and jobs, and you\'re on the list. You can come back and change it whenever you like. Only you can edit your sign-up.</p>' +
           '<button type="button" class="btn btn--solid sn-auth__login" data-action="login">' + DISCORD_ICON + 'Log in with Discord</button>' +
         '</div>';
@@ -496,7 +532,9 @@
       experience: row ? row.experience : '',
       notes: row ? (row.notes || '') : '',
       mounts: row ? (row.mounts || []) : [],
-      wanted: row ? (row.wanted || []) : []
+      wanted: row ? (row.wanted || []) : [],
+      can_play: base.can_play || '',
+      want_play: base.want_play || ''
     };
     var night = state.nights.find(function (x) { return x.date === state.selected; });
 
@@ -505,6 +543,14 @@
       return '<input type="checkbox" name="mounts" id="' + id + '" value="' + esc(mt.name) + '"' + (checked ? ' checked' : '') + '>' +
              '<label for="' + id + '" class="sn-mountchip" title="' + esc(mt.from) + '">' + esc(mt.name) + '</label>';
     }
+
+    // Two free-text boxes: what you can play, and what you'd love to play.
+    var playFields = hasPlay
+      ? '<label class="sn-field"><span class="sn-label">What can you play? <small>(content you can run or help with)</small></span>' +
+          '<textarea name="can_play" rows="3" maxlength="300" placeholder="e.g. Savage raids, Ultimates, Bozja, Deep Dungeons, Treasure Maps, old-tier trials…">' + esc(v.can_play) + '</textarea></label>' +
+        '<label class="sn-field"><span class="sn-label">What would you WANT to play? <small>(anything goes)</small></span>' +
+          '<textarea name="want_play" rows="3" maxlength="300" placeholder="e.g. Eden Savage, Criterion dungeons, Hildibrand quests, a chill Palace of the Dead run…">' + esc(v.want_play) + '</textarea></label>'
+      : '';
 
     var mountField = '';
     if (isOpenNight(night) && CONTENT.length) {
@@ -591,6 +637,8 @@
 
         mountField +
 
+        playFields +
+
         '<label class="sn-field"><span class="sn-label">Anything we should know? <small>(optional)</small></span>' +
           '<textarea name="notes" rows="3" maxlength="300" placeholder="Arriving late, leaving early, want mechanics explained first…">' + esc(v.notes) + '</textarea></label>' +
 
@@ -607,9 +655,16 @@
   // `wanted` was added later. If the database hasn't been updated with the
   // newest setup.sql yet, carry on without it instead of breaking the page.
   var hasWanted = true;
-  function columns() { return hasWanted ? BASE_COLUMNS + ',wanted' : BASE_COLUMNS; }
+  // `can_play` / `want_play` (the two free-text boxes) were added later too.
+  var hasPlay = true;
+  function columns() {
+    return BASE_COLUMNS + (hasWanted ? ',wanted' : '') + (hasPlay ? ',can_play,want_play' : '');
+  }
   function missingWanted(err) {
     return err && (err.code === '42703' || err.code === 'PGRST204') && /wanted/.test(err.message || '');
+  }
+  function missingPlay(err) {
+    return err && (err.code === '42703' || err.code === 'PGRST204') && /can_play|want_play/.test(err.message || '');
   }
 
   function loadRows() {
@@ -622,6 +677,11 @@
         if (res.error && hasWanted && missingWanted(res.error)) {
           console.warn('[sprout] database has no "wanted" column yet: run supabase/setup.sql again');
           hasWanted = false;
+          return loadRows();
+        }
+        if (res.error && hasPlay && missingPlay(res.error)) {
+          console.warn('[sprout] database has no "can_play"/"want_play" columns yet: run supabase/setup.sql again');
+          hasPlay = false;
           return loadRows();
         }
         if (res.error) throw res.error;
@@ -681,6 +741,7 @@
     if (saving) return;
     var fd = new FormData(form);
     var night = state.nights.find(function (x) { return x.date === state.selected; });
+    if (night && night.closed) return formError('Sign-ups are closed for this night.');
     var wanted = isOpenNight(night) ? fd.getAll('wanted').filter(function (k) { return CONTENT_BY_KEY[k]; }) : [];
     var okMounts = allowedMounts(night, wanted);
     var payload = {
@@ -702,6 +763,10 @@
     formError('');
 
     if (hasWanted) payload.wanted = wanted;
+    if (hasPlay) {
+      payload.can_play  = String(fd.get('can_play')  || '').trim().slice(0, 300) || null;
+      payload.want_play = String(fd.get('want_play') || '').trim().slice(0, 300) || null;
+    }
 
     var row = mine(state.selected);
     var btn = el('save');

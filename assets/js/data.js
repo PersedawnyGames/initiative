@@ -107,11 +107,13 @@ const EVENT_TYPE_COLORS = {
              title and details from the ADVENT list further down.
    time:     free text  ·  type: short label — give it a color above so it
              shows up on the calendar, otherwise it's just gold
-   content:  (optional, Sprout Night only) what we're running that night,
+   signups:  (optional, Duty Night only) set to false to close sign-ups for that
+             night — the sign-up page then shows "Sign-ups are closed".
+   content:  (optional, Duty Night only) what we're running that night,
              e.g. content: 'Shadowbringers Extremes' — it shows on the
-             sign-up page (sprout.html). Every event titled "Sprout Night"
+             sign-up page (duty.html). Every event titled "Duty Night" (older ones: "Sprout Night")
              gets its own sign-up automatically.
-   mounts:   (optional, Sprout Night only) which mount sets can drop, so
+   mounts:   (optional, Duty Night only) which mount sets can drop, so
              people can tick the ones they still need — e.g.
              mounts: ['hw-extremes']. The sets are in SPROUT_MOUNTS below.
 -------------------------------------------------------------------------- */
@@ -263,6 +265,13 @@ const EVENTS = [
     title: 'FFXIV Orchestra Concert: Bangkok',
     type: 'FF14',
     detail: 'Real-world concert on the Eorzean Symphony World Tour at Prince Mahidol Hall, Bangkok. The tour continues in London on 6 April.'
+  },
+  {
+    date: '2027-01-06',
+    time: '20:00 ST',
+    title: 'Duty Night',
+    type: 'Raid',
+    detail: 'Our open night: tell us what you can play and what you want to play, and we queue up duties together. New players and old hands welcome.'
   },
   {
     date: '2027-02-19',
@@ -512,9 +521,10 @@ const EVENTS = [
   {
     date: '2026-12-02',
     time: '20:00 ST',
-    title: 'Sprout Night',
+    title: 'Duty Night',
     type: 'Raid',
-    detail: 'A run through the content from our earlier FC events — for sprouts and anyone who missed it the first time around.'
+    signups: false,
+    detail: 'Our open night: tell us what you can play and what you want to play, and we queue up duties together. New players and old hands welcome.'
   },
   {
     date: '2026-12-09',
@@ -566,7 +576,7 @@ const ACTIVITIES = [
   {
     icon: 'sword',
     title: 'Raid Nights',
-    text: 'Old-tier trials and raids like the Binding Coil of Bahamut, plus Sprout Night reruns of anything you missed. No fixed static required.'
+    text: 'Old-tier trials and raids like the Binding Coil of Bahamut, plus Duty Night runs of whatever the group fancies. No fixed static required.'
   },
   {
     icon: 'users',
@@ -576,7 +586,7 @@ const ACTIVITIES = [
   {
     icon: 'sprout',
     title: 'New Players',
-    text: 'Sprout Night runs you through the content from our earlier events — perfect if you are new or just missed it the first time.'
+    text: 'Duty Night is our open night: say what you can play and want to play, and we queue up duties together. Perfect if you are new or just missed something.'
   },
   {
     icon: 'house',
@@ -585,9 +595,9 @@ const ACTIVITIES = [
   }
 ];
 
-/* --- Sprout Night content log --------------------------------------------
+/* --- Duty Night content log --------------------------------------------
    Shown on the Events page under the calendar — a running list of what
-   we've already covered on Sprout Night, grouped by category. Add a new
+   we've already covered on Duty Night, grouped by category. Add a new
    item to a category's list, or a whole new category, as we go.
 -------------------------------------------------------------------------- */
 const SPROUT_NIGHT_CONTENT = [
@@ -605,11 +615,11 @@ const SPROUT_NIGHT_CONTENT = [
   }
 ];
 
-/* --- Sprout Night mounts --------------------------------------------------
+/* --- Duty Night mounts --------------------------------------------------
    Which mounts can drop from the content we run. On the sign-up page people
    tick the ones they still need, and the roster counts them up.
 
-   To use a set on a night, add  mounts: ['set-name']  to that Sprout Night
+   To use a set on a night, add  mounts: ['set-name']  to that Duty Night
    in EVENTS above, e.g.  mounts: ['hw-extremes']. You can list more than
    one set for a night: mounts: ['arr-extremes', 'hw-extremes'].
 
@@ -759,7 +769,7 @@ const ADVENT = {
   rememberDays: 30,    // forget opened doors after this many days without visiting (the timer restarts on every visit)
   days: [
     { day: 1,  kind: 'daily',  emoji: '🎄', title: 'Starlight Welcome & Secret Santa', text: 'Holiday greeting and festive FC announcement, plus Secret Santa: sign up and receive your gift exchange assignment.' },
-    { day: 2,  kind: 'event',  emoji: '🌱', title: 'Sprout Night',             text: 'A run through the content from our earlier FC events — for sprouts and anyone who missed it the first time around.' },
+    { day: 2,  kind: 'event',  emoji: '⚔️', title: 'Duty Night',               text: 'Our open night: tell us what you can play and what you want to play, and we queue up duties together.' },
     { day: 3,  kind: 'daily',  emoji: '🎁', title: 'Mystery Gift',             text: 'Chance to win a random minion, dye, or small prize.' },
     { day: 4,  kind: 'daily',  emoji: '📸', title: 'Screenshot Hunt',          text: 'Guess an Eorzean location from a screenshot.' },
     { day: 5,  kind: 'event',  emoji: '🏇', title: 'Festive Mount Parade',     text: 'Starlight season is here, and we’re riding out in style! 🌟 We gather in the big cities on foot, then ride out in one big line of festive mounts across the Coerthas Central Highlands. Bring your best holiday glam and your favourite mount. Prizes for the coolest, silliest and most festive.' },

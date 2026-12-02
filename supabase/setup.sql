@@ -41,6 +41,12 @@ alter table public.sprout_signups
   add column if not exists wanted text[] not null default '{}'
   check (cardinality(wanted) <= 40);
 
+-- Two free-text answers: what the person CAN play, and what they'd WANT to play.
+alter table public.sprout_signups
+  add column if not exists can_play text check (char_length(can_play) <= 300);
+alter table public.sprout_signups
+  add column if not exists want_play text check (char_length(want_play) <= 300);
+
 create index if not exists sprout_signups_night_idx on public.sprout_signups (night);
 
 -- --- Hosts: people who may remove anyone's sign-up ------------------------
