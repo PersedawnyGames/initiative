@@ -267,6 +267,14 @@ const EVENTS = [
     detail: 'Real-world concert on the Eorzean Symphony World Tour at Prince Mahidol Hall, Bangkok. The tour continues in London on 6 April.'
   },
   {
+    date: '2026-12-11',
+    time: '22:00 ST',
+    title: 'Remarriage Ceremony of Tcho & Hinoko Aruda',
+    type: 'Event',
+    image: 'assets/img/events/2026-12-11.jpg',
+    detail: 'Join Tcho and Hinoko Aruda for their remarriage ceremony. “Two hearts, one journey, and a lifetime together.” Indeed, they’ve already been married before… just not in their formal attire. ♡ Starts 22:00 CET (21:00 GMT), which is 22:00 server time. This is after Friendslop Friday, which starts at 20:00 ST.'
+  },
+  {
     date: '2027-01-06',
     time: '20:00 ST',
     title: 'Duty Night',
