@@ -2500,3 +2500,58 @@ html.adv-present-open { overflow: hidden; }
     linear-gradient(160deg, color-mix(in srgb, var(--wrap-a) 52%, transparent), color-mix(in srgb, var(--wrap-b) 38%, transparent));
   filter: saturate(.8);
 }
+
+/* ==========================================================================
+   Performance — keeps the Christmas theme smooth in Opera, Chrome and friends.
+   The expensive bits were: a big blurred, blended, animated aurora; a blurred
+   header sitting over moving snow; a fixed page background that repaints on
+   every scroll; glowing/blurred flakes; and shimmer effects that animate
+   paint properties. Everything below keeps the look but uses cheap,
+   GPU-friendly tricks (soft gradients and transform/opacity animation).
+   ========================================================================== */
+
+/* Page background lives on a fixed layer instead of background-attachment: fixed */
+body.theme-christmas { background: #070d1c; }
+body.theme-christmas::before {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 10% 0%, rgba(200, 48, 47, .20), transparent 62%),
+    radial-gradient(800px 600px at 92% 40%, rgba(80, 150, 235, .18), transparent 62%),
+    linear-gradient(180deg, #070d1c 0%, #0a1530 58%, #050a16 100%);
+}
+
+/* No live blur behind the header while snow moves underneath it */
+.theme-christmas .site-header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(7, 13, 28, .97); }
+
+/* Aurora: soft gradient blobs instead of a 46px blur + screen blending */
+.xm-aurora { filter: none; mix-blend-mode: normal; opacity: .55; }
+.xm-aurora i { border-radius: 0; will-change: transform; }
+.xm-aurora i:nth-child(1) { background: radial-gradient(closest-side, rgba(64, 224, 200, .55), rgba(90, 140, 255, .22) 55%, transparent); }
+.xm-aurora i:nth-child(2) { background: radial-gradient(closest-side, rgba(150, 100, 255, .5), rgba(255, 110, 190, .2) 55%, transparent); }
+.xm-aurora i:nth-child(3) { background: radial-gradient(closest-side, rgba(90, 200, 255, .5), rgba(70, 230, 170, .2) 55%, transparent); }
+.xm-glow { filter: none; }
+
+/* Snow: plain soft dots, no box-shadow glow and no blur filter */
+.xm-flake:not(.xm-flake--glyph) {
+  box-shadow: none; will-change: transform;
+  background: radial-gradient(circle, #fff 0 42%, rgba(255, 255, 255, .55) 68%, rgba(255, 255, 255, 0) 100%);
+}
+.xm-flake--near { filter: none; }
+.xm-flake--glyph { text-shadow: none; }
+.xm-star, .xm-star--gold { box-shadow: none; }
+.xm-lights, .xm-sleigh { filter: none; }
+
+/* Shimmering headings and button gleams animated paint properties: keep them still / cheap */
+.theme-christmas .section-head h2 { animation: none; background-position: 40% 0; }
+.theme-christmas .btn--solid::after { left: -60%; transform: translateX(0) skewX(-20deg); animation: none; }
+.theme-christmas .btn--solid:hover::after { animation: xm-gleam2 1.1s ease-out 1; }
+@keyframes xm-gleam2 { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(475%) skewX(-20deg); } }
+
+/* Low-power mode: switched on automatically by main.js if the page can't keep up */
+body.xm-lite .xm-aurora,
+body.xm-lite .xm-comet,
+body.xm-lite .xm-glow { display: none; }
+body.xm-lite .xm-flake:nth-child(even) { display: none; }
+body.xm-lite .xm-star,
+body.xm-lite .xm-bauble,
+body.xm-lite .xm-lights { animation: none !important; }

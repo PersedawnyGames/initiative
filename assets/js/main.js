@@ -1630,6 +1630,27 @@
 
     body.classList.add('theme-' + CHRISTMAS_THEME.name);
 
+    // Safety valve for slower machines and browsers: if the page can't hold about
+    // 45 frames a second shortly after loading, switch off the fanciest effects
+    // (the aurora, comets and half the snow) by adding the class xm-lite.
+    (function perfGuard() {
+      if (!window.requestAnimationFrame) return;
+      var last = 0, frames = 0, spent = 0;
+      function step(now) {
+        if (last) {
+          var dt = now - last;
+          if (dt < 250) { frames++; spent += dt; }   // ignore gaps from background tabs
+        }
+        last = now;
+        if (spent >= 2500) {
+          if (frames / (spent / 1000) < 45) document.body.classList.add('xm-lite');
+          return;
+        }
+        requestAnimationFrame(step);
+      }
+      setTimeout(function () { requestAnimationFrame(step); }, 1500);   // let the page settle first
+    })();
+
     var glow = document.createElement('div');
     glow.className = 'xm-glow';
     glow.setAttribute('aria-hidden', 'true');
@@ -1647,14 +1668,14 @@
     sky.className = 'xm-sky';
     sky.setAttribute('aria-hidden', 'true');
     var skyHtml = '<div class="xm-aurora"><i></i><i></i><i></i></div><div class="xm-moon"></div>';
-    for (var si = 0; si < (small ? 36 : 80); si++) {
+    for (var si = 0; si < (small ? 22 : 44); si++) {
       var big = si % 9 === 0;
       skyHtml += '<b class="xm-star' + (big ? ' xm-star--gold' : '') + '" style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' +
                  (Math.random() * 100).toFixed(1) + '%;--s:' + (big ? 9 + Math.random() * 7 : 1.5 + Math.random() * 2.5).toFixed(1) + 'px;--t:' +
                  (1.6 + Math.random() * 3.4).toFixed(1) + 's;--dl:-' + (Math.random() * 5).toFixed(1) + 's"></b>';
     }
     if (!still) {
-      for (var ci = 0; ci < 3; ci++) {
+      for (var ci = 0; ci < 2; ci++) {
         skyHtml += '<u class="xm-comet" style="--y:' + (6 + Math.random() * 38).toFixed(0) + '%;--x:' + (Math.random() * 40).toFixed(0) + '%;--dl:' +
                    (ci * 7 + Math.random() * 4).toFixed(1) + 's;--du:' + (16 + Math.random() * 10).toFixed(1) + 's"></u>';
       }
@@ -1664,7 +1685,7 @@
 
     if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       var frag = document.createDocumentFragment();
-      for (var i = 0; i < (small ? 46 : 100); i++) {
+      for (var i = 0; i < (small ? 24 : 52); i++) {
         var glyph = i % 7 === 0;
         var size = glyph ? 10 + Math.random() * 10 : 2.5 + Math.random() * 6.5;
         var f = document.createElement('span');

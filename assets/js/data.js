@@ -515,18 +515,6 @@ const EVENTS = [
     type: 'Game Night'
   },
   {
-    date: '2026-12-18',
-    time: '20:00 ST',
-    title: 'Friendslop Friday',
-    type: 'Game Night'
-  },
-  {
-    date: '2026-12-25',
-    time: '20:00 ST',
-    title: 'Friendslop Friday',
-    type: 'Game Night'
-  },
-  {
     date: '2026-12-02',
     time: '20:00 ST',
     title: 'Duty Night',
