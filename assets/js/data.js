@@ -543,9 +543,19 @@ const EVENTS = [
   },
   {
     date: '2026-12-12',
-    title: '???',
+    time: '18:00 ST',
+    title: 'Ceremony of Eternal Bonding: Fantine Duforte & Jeya Wue',
     type: 'Event',
-    adventDay: 12
+    image: 'assets/img/events/2026-12-12-wedding.jpg',
+    detail: 'Join us for the wedding of Fantine Duforte & Jeya Wue. “Two souls, one promise, an eternity together.” May the Twelve smile upon their union. Starts 18:00 (GMT+1), which is 18:00 server time.'
+  },
+  {
+    date: '2026-12-12',
+    time: '20:00 ST',
+    title: 'A Christmas-y Movie Saturday',
+    type: 'Movie',
+    image: 'assets/img/events/2026-12-12-movie.jpg',
+    detail: 'This week’s pick: Gremlins (1984) — a boy gets a cute, fuzzy Christmas present with three strict rules, and when they get broken his quiet small town turns into chaos. Grab your snacks!'
   },
   {
     date: '2026-12-16',
@@ -775,7 +785,7 @@ const ADVENT = {
     { day: 9,  kind: 'event',  emoji: '🗺️', title: 'Treasure Maps',            text: 'Group treasure maps, portals, and loot!' },
     { day: 10, kind: 'daily',  emoji: '🧣', title: 'Cozy Corner',             text: 'Screenshot the coziest spot you can find in Eorzea or at your house.' },
     { day: 11, kind: 'daily',  emoji: '⚔️', title: 'One-Class Dungeon',       text: 'Clear a dungeon with everyone on the same class.' },
-    { day: 12, kind: 'event',  emoji: '🍿', title: 'Movie Night',             text: 'Grab your snacks for a movie night! This week’s pick will be announced in the Discord.' },
+    { day: 12, kind: 'event',  emoji: '🍿', title: 'Movie Night',             text: 'A Christmas-y Movie Saturday: we’re watching Gremlins (1984). Grab your snacks!' },
     { day: 13, kind: 'daily',  emoji: '🐾', title: 'Festive Pets',            text: 'Post a Christmas picture of your pets.' },
     { day: 14, kind: 'daily',  emoji: '🎲', title: 'Minion Roll',              text: 'Any officer or higher can start a /roll — and the winner wins a minion!' },
     { day: 15, kind: 'daily',  emoji: '☁️', title: 'Cloud Gazing',            text: 'Take a photo of a real cloud and ask everyone what they see in it.' },
