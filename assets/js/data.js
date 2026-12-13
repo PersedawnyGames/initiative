@@ -197,12 +197,6 @@ const EVENTS = [
     detail: 'Official Final Fantasy VII Remake collaboration at the Manderville Gold Saucer. Requires level 15 and one of the early MSQ quests "The Gridanian Envoy", "The Ul’dahn Envoy" or "The Lominsan Envoy", plus "It Could Happen to You" — then take "Keyward Bound" from Catlike Mammet at the Gold Saucer. A keyboard is required. Play Keybound Brawler to earn MGC and exchange it for Avalanche gear, a Wind-up Barret, orchestrion rolls and more (MGC can only be earned during the event). Runs from 28 Oct, 8:00 GMT until Patch 8.0 (Evercold) releases.'
   },
   {
-    date: '2026-11-04',
-    title: 'Evercold Pre-orders Open',
-    type: 'FF14',
-    detail: 'Pre-orders for FINAL FANTASY XIV: Evercold open on the official store.'
-  },
-  {
     date: '2026-11-10',
     title: 'Patch 7.58',
     type: 'FF14',
@@ -220,13 +214,6 @@ const EVENTS = [
     title: 'Crucible Rankings: Season 1 Ends',
     type: 'FF14',
     detail: 'Crucible Rankings Season 1 ends on 1 Dec at 4:59 GMT. A pre-season period follows in which Crucible Rankings can’t be played.'
-  },
-  {
-    date: '2026-12-04',
-    time: '12:00 ST',
-    title: 'Letter from the Producer LIVE XCIV',
-    type: 'FF14',
-    detail: 'Official livestream (11:00 GMT) covering updates to character creation and customisation in Evercold, with a live gameplay demonstration. Watch on YouTube, Niconico Live or Twitch. Time subject to change.'
   },
   {
     date: '2026-12-08',
@@ -261,12 +248,6 @@ const EVENTS = [
     detail: 'You are invited to join a celebration of love and forever: the wedding of ElKa BeeR & Sophya Hailgard. “Together, our adventure continues…” Starts 22:00 (UTC+3), which is 20:00 server time. Heads up: this overlaps Friendslop Friday.'
   },
   {
-    date: '2027-03-27',
-    title: 'FFXIV Orchestra Concert: Bangkok',
-    type: 'FF14',
-    detail: 'Real-world concert on the Eorzean Symphony World Tour at Prince Mahidol Hall, Bangkok. The tour continues in London on 5 April.'
-  },
-  {
     date: '2026-12-11',
     time: '22:00 ST',
     title: 'Remarriage Ceremony of Tcho & Hinoko Aruda',
@@ -287,24 +268,6 @@ const EVENTS = [
     title: 'Starlight Celebration 2026: A Sleigh Ride to Remember',
     type: 'FF14',
     detail: 'Official seasonal event. Speak with Amh Garanjy in Old Gridania to start “Dashing through the Starlight” (level 15). Rewards include a mount, an outdoor furnishing and three furnishings; the Starlight supplier also sells items from past years. Runs 17 Dec, 8:00 GMT – 31 Dec, 14:59 GMT.'
-  },
-  {
-    date: '2027-04-05',
-    title: 'FFXIV Orchestra Concert: London',
-    type: 'FF14',
-    detail: 'Real-world concert on the Eorzean Symphony World Tour at Eventim Apollo, London. Tickets on sale 17 Dec, 10:00 GMT.'
-  },
-  {
-    date: '2027-04-11',
-    title: 'FFXIV Orchestra Concert: Paris',
-    type: 'FF14',
-    detail: 'Real-world afternoon concert on the Eorzean Symphony World Tour at Grand Rex, Paris. Tickets on sale 17 Dec, 10:00 CET.'
-  },
-  {
-    date: '2027-07-11',
-    title: 'FFXIV Orchestra Concert: Costa Mesa',
-    type: 'FF14',
-    detail: 'Real-world concert on the Eorzean Symphony World Tour at Segerstrom Hall, Costa Mesa. Tickets on sale 17 Dec, 10:00 PST.'
   },
   {
     date: '2027-02-19',
