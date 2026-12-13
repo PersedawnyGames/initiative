@@ -550,20 +550,23 @@ const EVENTS = [
     time: '20:00 ST',
     title: 'FC Fight Night',
     type: 'Event',
+    image: 'assets/img/events/2026-12-16.jpg',
     detail: 'A friendly FC fight night: PvP duels and Crystalline Conflict matches between FC members. May the best fighter win!'
   },
   {
     date: '2026-12-18',
     time: '20:00 ST',
-    title: 'FC Crafting & Auction',
+    title: 'FC Auction',
     type: 'Event',
-    detail: 'Craft together as an FC, then bid in the auction of things in the prize chest.'
+    image: 'assets/img/events/2026-12-18.jpg',
+    detail: 'Selling out! Bid in the auction of things from the prize chest. Money goes straight to the FC chest.'
   },
   {
     date: '2026-12-19',
-    title: 'Initiative 6-Month Anniversary',
+    title: 'Initiative 6-Month Anniversary: Official Guild Photoshoot',
     type: 'Event',
-    detail: 'Initiative turns six months old! Join us for a celebration of half a year together.'
+    image: 'assets/img/events/2026-12-19.jpg',
+    detail: 'Initiative turns six months old! Join us for the official guild photoshoot to celebrate half a year together.'
   },
 ];
 
