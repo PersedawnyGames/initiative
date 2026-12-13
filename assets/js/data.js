@@ -264,7 +264,7 @@ const EVENTS = [
     date: '2027-03-27',
     title: 'FFXIV Orchestra Concert: Bangkok',
     type: 'FF14',
-    detail: 'Real-world concert on the Eorzean Symphony World Tour at Prince Mahidol Hall, Bangkok. The tour continues in London on 6 April.'
+    detail: 'Real-world concert on the Eorzean Symphony World Tour at Prince Mahidol Hall, Bangkok. The tour continues in London on 5 April.'
   },
   {
     date: '2026-12-11',
@@ -280,6 +280,31 @@ const EVENTS = [
     title: 'Duty Night',
     type: 'Raid',
     detail: 'Our open night: tell us what you can play and what you want to play, and we queue up duties together. New players and old hands welcome.'
+  },
+  {
+    date: '2026-12-17',
+    endDate: '2026-12-31',
+    title: 'Starlight Celebration 2026: A Sleigh Ride to Remember',
+    type: 'FF14',
+    detail: 'Official seasonal event. Speak with Amh Garanjy in Old Gridania to start “Dashing through the Starlight” (level 15). Rewards include a mount, an outdoor furnishing and three furnishings; the Starlight supplier also sells items from past years. Runs 17 Dec, 8:00 GMT – 31 Dec, 14:59 GMT.'
+  },
+  {
+    date: '2027-04-05',
+    title: 'FFXIV Orchestra Concert: London',
+    type: 'FF14',
+    detail: 'Real-world concert on the Eorzean Symphony World Tour at Eventim Apollo, London. Tickets on sale 17 Dec, 10:00 GMT.'
+  },
+  {
+    date: '2027-04-11',
+    title: 'FFXIV Orchestra Concert: Paris',
+    type: 'FF14',
+    detail: 'Real-world afternoon concert on the Eorzean Symphony World Tour at Grand Rex, Paris. Tickets on sale 17 Dec, 10:00 CET.'
+  },
+  {
+    date: '2027-07-11',
+    title: 'FFXIV Orchestra Concert: Costa Mesa',
+    type: 'FF14',
+    detail: 'Real-world concert on the Eorzean Symphony World Tour at Segerstrom Hall, Costa Mesa. Tickets on sale 17 Dec, 10:00 PST.'
   },
   {
     date: '2027-02-19',
@@ -559,15 +584,17 @@ const EVENTS = [
   },
   {
     date: '2026-12-16',
-    title: '???',
+    time: '20:00 ST',
+    title: 'FC Fight Night',
     type: 'Event',
-    adventDay: 16
+    detail: 'A friendly FC fight night: PvP duels and Crystalline Conflict matches between FC members. May the best fighter win!'
   },
   {
     date: '2026-12-18',
-    title: '???',
+    time: '20:00 ST',
+    title: 'FC Crafting & Auction',
     type: 'Event',
-    adventDay: 18
+    detail: 'Craft together as an FC, then bid in the auction of things in the prize chest.'
   },
   {
     date: '2026-12-19',
