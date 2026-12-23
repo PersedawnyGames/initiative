@@ -264,6 +264,14 @@ const EVENTS = [
     detail: 'Official seasonal event. Speak with Amh Garanjy in Old Gridania to start “Dashing through the Starlight” (level 15). Rewards include a mount, an outdoor furnishing and three furnishings; the Starlight supplier also sells items from past years. Runs 17 Dec, 8:00 GMT – 31 Dec, 14:59 GMT.'
   },
   {
+    date: '2026-12-26',
+    time: '15:00 ST',
+    title: 'Wedding of Lucrinda Leonhart & Yachiyo Kodakumi',
+    type: 'Event',
+    image: 'assets/img/events/2026-12-26.jpg',
+    detail: 'Lucrinda Leonhart & Yachiyo Kodakumi invite you to their wedding. Starts 15:00 server time (14:00 GMT). For invites, see your mailbox, the FC chest or Yachiyo :)'
+  },
+  {
     date: '2027-02-19',
     endDate: '2027-02-23',
     title: 'FFXIV: Evercold Launch',
